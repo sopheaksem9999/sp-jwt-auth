@@ -153,6 +153,10 @@ final class CoreSpJwtAuthServiceProvider extends ServiceProvider
             Route::group([], __DIR__ . '/../routes/token.php');
         }
 
+        if ((bool) config('sp-jwt-auth.session_routes.enabled', false)) {
+            Route::group([], __DIR__ . '/../routes/sessions.php');
+        }
+
         if ($this->app->runningInConsole()) {
             $this->commands([
                 InstallCommand::class,

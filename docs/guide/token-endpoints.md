@@ -97,3 +97,20 @@ SP_JWT_REFRESH_CSRF_COOKIE=sp_csrf
 - **Cross-site (SPA on another origin):** set `SAME_SITE=none` (forces `Secure`), and configure CORS with `supports_credentials => true`, exact allowed origins (no `*`) and **`exposed_headers => ['X-SP-CSRF']`** (the configured header name). The SPA cannot read the API's cookie, so it must take the CSRF value from that header; without `exposed_headers` every cookie refresh returns 403. The client must send `credentials: 'include'`.
 - **Host login routes:** wrap your own login/refresh JSON response with `TokenResponse::withRefreshCookie($response, $pair)`. It is a no-op in `body` mode, so the route can call it unconditionally; in `cookie` mode it also removes `refresh_token` from the body.
 - **Encryption:** the package routes are not in the `web` group, so the cookie is plain. If you register them inside a group that uses `EncryptCookies`, exclude the refresh and CSRF cookie names.
+
+## Session Routes (opt-in)
+
+Let a signed-in user see where they are signed in and sign sessions out, without writing the routes yourself. Off by default:
+
+```env
+SP_JWT_SESSION_ROUTES_ENABLED=true
+```
+
+| Route | Does |
+| --- | --- |
+| `GET /auth/sessions` | The user's sessions that can still refresh, newest activity first: `id`, `current`, `device_id`, `device_name`, `ip_address`, `user_agent`, `last_used_at`, `created_at`. |
+| `DELETE /auth/sessions/{id}` | Signs one session out. |
+| `DELETE /auth/sessions` | Signs out every other session; the current one stays. |
+| `DELETE /auth/sessions/devices/{deviceId}` | Signs out every session of one device (this one too, when it is on that device). |
+
+All of them need the access token (`auth:{guard}`) and only ever touch the caller's own sessions: someone else's session id or device answers `404`, the same as one that does not exist. Responses use `token_endpoints.response_envelope`. Change the prefix with `session_routes.route_prefix` and add middleware such as a throttle with `session_routes.middleware`. The IP address and user agent are the ones stored when the session was created.
