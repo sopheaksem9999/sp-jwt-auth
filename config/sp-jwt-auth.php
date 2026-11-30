@@ -171,8 +171,8 @@ return [
         'providers' => [],
     ],
 
-    // Fire NewDeviceLogin when a user signs in from a device (or IP + user agent) they have not used before.
-    'new_device_event' => filter_var(env('SP_JWT_NEW_DEVICE_EVENT', true), FILTER_VALIDATE_BOOL),
+    // Off by default. Fire NewDeviceLogin when a user signs in from a device (or IP + user agent) they have not used before.
+    'new_device_event' => filter_var(env('SP_JWT_NEW_DEVICE_EVENT', false), FILTER_VALIDATE_BOOL),
 
     // Opt-in routes for a signed-in user to list and sign out their own sessions:
     // GET {prefix}, DELETE {prefix} (all but this one), DELETE {prefix}/{id}, DELETE {prefix}/devices/{deviceId}.
@@ -195,8 +195,8 @@ return [
         'issuer' => env('SP_JWT_OAUTH_ISSUER', env('SP_JWT_ISSUER', env('APP_URL'))),
         // true keeps the pre-0.1.25 response shapes (framework error bodies, camelCase introspection).
         'legacy_responses' => filter_var(env('SP_JWT_OAUTH_LEGACY_RESPONSES', false), FILTER_VALIDATE_BOOL),
-        // Put the client's owner (owner_type, owner_id) in client_credentials token claims.
-        'owner_claims' => filter_var(env('SP_JWT_OAUTH_OWNER_CLAIMS', true), FILTER_VALIDATE_BOOL),
+        // Off by default. Put the client's owner (owner_type, owner_id) in client_credentials token claims.
+        'owner_claims' => filter_var(env('SP_JWT_OAUTH_OWNER_CLAIMS', false), FILTER_VALIDATE_BOOL),
         'scopes' => [],
     ],
 

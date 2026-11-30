@@ -58,7 +58,7 @@ final readonly class JwtTokenService
         $refreshId = (string) Str::uuid();
         $isNewLogin = ! $context->sessionId;
         $sessionId = $context->sessionId ?: (string) Str::uuid();
-        $unknownDevice = $isNewLogin && (bool) config('sp-jwt-auth.new_device_event', true) && $this->isUnknownDevice($user, $context);
+        $unknownDevice = $isNewLogin && (bool) config('sp-jwt-auth.new_device_event', false) && $this->isUnknownDevice($user, $context);
         $issuer = (string) config('sp-jwt-auth.issuer');
         $audience = $context->audience ?? config('sp-jwt-auth.audience');
         $subject = $context->subjectValue();

@@ -15,7 +15,7 @@ Applications can listen to package events for audit logging, metrics, notificati
 - `SessionRevoked`
 - `AllUserTokensRevoked`
 - `RefreshTokenReuseDetected`
-- `NewDeviceLogin`: a user signed in from a device (or, without a device id, an IP address and user agent) none of their earlier sessions used. Carries `user` and `accessToken`. Not fired for a first sign-in or a refresh; switch off with `new_device_event`. Listen to it to send a "new sign-in" email:
+- `NewDeviceLogin`: a user signed in from a device (or, without a device id, an IP address and user agent) none of their earlier sessions used. Carries `user` and `accessToken`. Off by default: turn it on with `new_device_event` (`SP_JWT_NEW_DEVICE_EVENT=true`). Not fired for a first sign-in or a refresh. Listen to it to send a "new sign-in" email:
 
 ```php
 Event::listen(NewDeviceLogin::class, function (NewDeviceLogin $event): void {

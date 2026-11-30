@@ -12,6 +12,13 @@ use Sopheak\JwtAuth\Tests\TestCase;
 
 final class NewDeviceLoginTest extends TestCase
 {
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config()->set('sp-jwt-auth.new_device_event', true);
+    }
+
     /**
      * @param array<string, string> $metadata
      */
@@ -95,7 +102,14 @@ final class NewDeviceLoginTest extends TestCase
         Event::assertNotDispatched(NewDeviceLogin::class);
     }
 
-    public function test_it_can_be_switched_off(): void
+    public function test_the_shipped_default_is_off(): void
+    {
+        $defaults = require __DIR__ . '/../../config/sp-jwt-auth.php';
+
+        $this->assertFalse($defaults['new_device_event']);
+    }
+
+    public function test_it_fires_nothing_when_the_option_is_off(): void
     {
         config()->set('sp-jwt-auth.new_device_event', false);
         $user = $this->createUser();

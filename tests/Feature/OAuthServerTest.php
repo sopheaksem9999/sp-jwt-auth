@@ -130,6 +130,7 @@ final class OAuthServerTest extends TestCase
 
     public function test_client_credentials_token_carries_the_clients_owner(): void
     {
+        config()->set('sp-jwt-auth.oauth_server.owner_claims', true);
         $token = $this->clientCredentialsFor(new OAuthClientData(
             name: 'Company 5 integration',
             allowedGrants: ['client_credentials'],
@@ -156,9 +157,10 @@ final class OAuthServerTest extends TestCase
         $this->assertSame([], app(OAuthServerService::class)->validateResourceToken($token)->claims);
     }
 
-    public function test_owner_claims_can_be_switched_off(): void
+    public function test_owner_claims_are_off_by_default_even_for_a_client_with_an_owner(): void
     {
-        config()->set('sp-jwt-auth.oauth_server.owner_claims', false);
+        $defaults = require __DIR__ . '/../../config/sp-jwt-auth.php';
+        $this->assertFalse($defaults['oauth_server']['owner_claims']);
 
         $token = $this->clientCredentialsFor(new OAuthClientData(
             name: 'Company 5 integration',

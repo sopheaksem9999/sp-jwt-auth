@@ -293,7 +293,7 @@ final readonly class OAuthServerService
      */
     private function ownerClaims(OAuthClient $client): array
     {
-        if (! (bool) config('sp-jwt-auth.oauth_server.owner_claims', true)) {
+        if (! (bool) config('sp-jwt-auth.oauth_server.owner_claims', false)) {
             return [];
         }
 
