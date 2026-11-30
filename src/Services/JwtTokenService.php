@@ -20,6 +20,7 @@ use Sopheak\JwtAuth\DTO\TokenPair;
 use Sopheak\JwtAuth\Events\AllUserTokensRevoked;
 use Sopheak\JwtAuth\Events\RefreshTokenReuseDetected;
 use Sopheak\JwtAuth\Events\SessionRevoked;
+use Sopheak\JwtAuth\Events\NewDeviceLogin;
 use Sopheak\JwtAuth\Events\TokenIssued;
 use Sopheak\JwtAuth\Events\TokenRefreshed;
 use Sopheak\JwtAuth\Events\TokenRevoked;
@@ -55,7 +56,9 @@ final readonly class JwtTokenService
         $refreshExpiresAt = $now->addDays((int) config('sp-jwt-auth.refresh_ttl_days', 60));
         $accessId = (string) Str::uuid();
         $refreshId = (string) Str::uuid();
+        $isNewLogin = ! $context->sessionId;
         $sessionId = $context->sessionId ?: (string) Str::uuid();
+        $unknownDevice = $isNewLogin && (bool) config('sp-jwt-auth.new_device_event', true) && $this->isUnknownDevice($user, $context);
         $issuer = (string) config('sp-jwt-auth.issuer');
         $audience = $context->audience ?? config('sp-jwt-auth.audience');
         $subject = $context->subjectValue();
@@ -118,6 +121,10 @@ final readonly class JwtTokenService
         $pair = new TokenPair($jwt, $refreshId . '.' . $refreshSecret, $accessExpiresAt, $refreshExpiresAt, $accessToken, $refreshToken);
 
         Event::dispatch(new TokenIssued($user, $pair));
+
+        if ($unknownDevice) {
+            Event::dispatch(new NewDeviceLogin($user, $accessToken));
+        }
 
         foreach ($this->hooks->afterTokenIssueHooks() as $hook) {
             try {
@@ -402,6 +409,31 @@ final readonly class JwtTokenService
         }
 
         return $user;
+    }
+
+    /**
+     * True when the user has signed in before, but never from this device (by device id)
+     * or, without one, from this IP address and user agent. Revoked and expired
+     * sessions still count as "known": the user has been here.
+     */
+    private function isUnknownDevice(Authenticatable $user, TokenContext $context): bool
+    {
+        $history = JwtAccessToken::query()
+            ->where('user_type', $user::class)
+            ->where('user_id', (string) $user->getAuthIdentifier());
+
+        if (! (clone $history)->exists()) {
+            return false;
+        }
+
+        if ($context->deviceId !== null && $context->deviceId !== '') {
+            return ! $history->where('device_id', $context->deviceId)->exists();
+        }
+
+        return ! $history
+            ->where('ip_address', $this->requestIp($context))
+            ->where('user_agent', $this->requestUserAgent($context))
+            ->exists();
     }
 
     private function requestIp(TokenContext $context): ?string

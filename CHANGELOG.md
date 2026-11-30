@@ -5,6 +5,7 @@ All notable changes to `sopheak/sp-jwt-auth` will be documented in this file.
 ## [Unreleased]
 
 ### Added
+- `NewDeviceLogin` event (`user`, `accessToken`): fired when a user signs in from a device id, or without one an IP address and user agent, that none of their earlier sessions used. Not fired for a first sign-in or a refresh. Turn off with `new_device_event` (`SP_JWT_NEW_DEVICE_EVENT=false`). The session routes already return the stored IP address and user agent. The package sends no notification itself.
 - Opt-in session routes (`session_routes.enabled`, `SP_JWT_SESSION_ROUTES_ENABLED`): list the signed-in user's sessions, sign one out, sign out all others, or sign out a device. Only the caller's own sessions are reachable; another user's session or device answers `404`.
 - `client_credentials` tokens now carry the client's owner as the claims `owner_type` and `owner_id` (in the principal and in introspection), so a resource server can tell which company or tenant a machine client acts for. Clients without an owner are unchanged. Turn off with `oauth_server.owner_claims` (`SP_JWT_OAUTH_OWNER_CLAIMS=false`).
 

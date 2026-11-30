@@ -157,6 +157,9 @@ return [
         'providers' => [],
     ],
 
+    // Fire NewDeviceLogin when a user signs in from a device (or IP + user agent) they have not used before.
+    'new_device_event' => filter_var(env('SP_JWT_NEW_DEVICE_EVENT', true), FILTER_VALIDATE_BOOL),
+
     // Opt-in routes for a signed-in user to list and sign out their own sessions:
     // GET {prefix}, DELETE {prefix} (all but this one), DELETE {prefix}/{id}, DELETE {prefix}/devices/{deviceId}.
     'session_routes' => [
