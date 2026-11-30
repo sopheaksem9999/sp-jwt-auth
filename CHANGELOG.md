@@ -2,7 +2,9 @@
 
 All notable changes to `sopheak/sp-jwt-auth` will be documented in this file.
 
-## [Unreleased]
+## [1.2.0] - 2026-11-30
+
+Additive release: token exchange and the device grant are both off by default. `php artisan migrate` adds a nullable `exchange_subject_clients` column to `sp_oauth_clients` and the `sp_oauth_device_codes` table; nothing reads them until the matching option is turned on.
 
 ### Added
 - OAuth device authorization grant (RFC 8628): `POST /oauth/device_authorization` and `grant_type=urn:ietf:params:oauth:grant-type:device_code` for CLI and TV apps. Off by default (`oauth_server.device.enabled`, `SP_JWT_OAUTH_DEVICE_ENABLED`). `OAuthServerService` gets `requestDeviceAuthorization`, `resolveDeviceUserCode`, `approveDeviceCode` and `denyDeviceCode` for your verification page. Codes are stored hashed; the user code is 8 consonants; wrong user codes are throttled; polling answers `authorization_pending`, `slow_down` (the interval grows by 5 seconds), `access_denied`, `expired_token` or tokens once. New table `sp_oauth_device_codes` (run `php artisan migrate`), the exceptions for those errors and the events `OAuthDeviceCodeApproved` and `OAuthDeviceCodeDenied`.
