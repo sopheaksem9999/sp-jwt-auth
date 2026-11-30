@@ -2,6 +2,11 @@
 
 All notable changes to `sopheak/sp-jwt-auth` will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- `client_credentials` tokens now carry the client's owner as the claims `owner_type` and `owner_id` (in the principal and in introspection), so a resource server can tell which company or tenant a machine client acts for. Clients without an owner are unchanged. Turn off with `oauth_server.owner_claims` (`SP_JWT_OAUTH_OWNER_CLAIMS=false`).
+
 ## [1.0.0] - 2026-11-09
 
 ### Changed

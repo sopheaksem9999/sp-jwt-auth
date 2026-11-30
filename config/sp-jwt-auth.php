@@ -167,6 +167,8 @@ return [
         'issuer' => env('SP_JWT_OAUTH_ISSUER', env('SP_JWT_ISSUER', env('APP_URL'))),
         // true keeps the pre-0.1.25 response shapes (framework error bodies, camelCase introspection).
         'legacy_responses' => filter_var(env('SP_JWT_OAUTH_LEGACY_RESPONSES', false), FILTER_VALIDATE_BOOL),
+        // Put the client's owner (owner_type, owner_id) in client_credentials token claims.
+        'owner_claims' => filter_var(env('SP_JWT_OAUTH_OWNER_CLAIMS', true), FILTER_VALIDATE_BOOL),
         'scopes' => [],
     ],
 

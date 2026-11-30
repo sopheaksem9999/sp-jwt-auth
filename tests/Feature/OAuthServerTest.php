@@ -112,4 +112,60 @@ final class OAuthServerTest extends TestCase
                 'user' => null,
             ]);
     }
+
+    private function clientCredentialsFor(OAuthClientData $data): string
+    {
+        config()->set('sp-jwt-auth.oauth_server.enabled', true);
+        $secret = app(OAuthClientRepository::class)->createClient($data);
+
+        return app(OAuthServerService::class)->issueTokenFromRequest(request()->create('/oauth/token', 'POST', [
+            'grant_type' => 'client_credentials',
+            'client_id' => $secret->client->id,
+            'client_secret' => $secret->plaintextSecret,
+            'scope' => 'invoices.read',
+        ]))->accessToken;
+    }
+
+    public function test_client_credentials_token_carries_the_clients_owner(): void
+    {
+        $token = $this->clientCredentialsFor(new OAuthClientData(
+            name: 'Company 5 integration',
+            allowedGrants: ['client_credentials'],
+            allowedScopes: ['invoices.read'],
+            ownerType: 'App\\Models\\Company',
+            ownerId: '5',
+        ));
+
+        $service = app(OAuthServerService::class);
+        $claims = $service->validateResourceToken($token)->claims;
+
+        $this->assertSame(['owner_type' => 'App\\Models\\Company', 'owner_id' => '5'], $claims);
+        $this->assertSame($claims, $service->introspect($token)->claims);
+    }
+
+    public function test_a_client_without_an_owner_gets_no_owner_claims(): void
+    {
+        $token = $this->clientCredentialsFor(new OAuthClientData(
+            name: 'No owner',
+            allowedGrants: ['client_credentials'],
+            allowedScopes: ['invoices.read'],
+        ));
+
+        $this->assertSame([], app(OAuthServerService::class)->validateResourceToken($token)->claims);
+    }
+
+    public function test_owner_claims_can_be_switched_off(): void
+    {
+        config()->set('sp-jwt-auth.oauth_server.owner_claims', false);
+
+        $token = $this->clientCredentialsFor(new OAuthClientData(
+            name: 'Company 5 integration',
+            allowedGrants: ['client_credentials'],
+            allowedScopes: ['invoices.read'],
+            ownerType: 'App\\Models\\Company',
+            ownerId: '5',
+        ));
+
+        $this->assertSame([], app(OAuthServerService::class)->validateResourceToken($token)->claims);
+    }
 }

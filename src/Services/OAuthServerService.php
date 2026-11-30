@@ -275,7 +275,27 @@ final readonly class OAuthServerService
         $client = $this->authenticatedClient($request, 'client_credentials');
         $scopes = $this->scopes->validateForClient($client, $this->scopes->parse($request->request->get('scope')));
 
-        return $this->issueAccessToken($client, 'client_credentials', $scopes, []);
+        return $this->issueAccessToken($client, 'client_credentials', $scopes, $this->ownerClaims($client));
+    }
+
+    /**
+     * The client's owner as token claims (`owner_type`, `owner_id`), so a resource
+     * server can tell which company or tenant a machine client acts for without a
+     * scope convention. Empty when the client has no owner or the option is off.
+     *
+     * @return array<string, string>
+     */
+    private function ownerClaims(OAuthClient $client): array
+    {
+        if (! (bool) config('sp-jwt-auth.oauth_server.owner_claims', true)) {
+            return [];
+        }
+
+        if (! is_string($client->owner_type) || $client->owner_type === '' || $client->owner_id === null || (string) $client->owner_id === '') {
+            return [];
+        }
+
+        return ['owner_type' => $client->owner_type, 'owner_id' => (string) $client->owner_id];
     }
 
     private function issueRefreshToken(Request $request): OAuthTokenResponse
@@ -353,6 +373,9 @@ final readonly class OAuthServerService
         );
     }
 
+    /**
+     * @param array<string, string> $claims
+     */
     private function issueAccessToken(OAuthClient $client, string $grant, array $scopes, array $claims, ?string $userType = null, ?string $userId = null): OAuthTokenResponse
     {
         $access = $this->createAccessToken($client, $grant, $scopes, $claims, $userType, $userId);
@@ -365,7 +388,8 @@ final readonly class OAuthServerService
         );
     }
 
-    /** @return array{plaintext: string, record: OAuthAccessToken} */
+    /** @return array{plaintext: string, record: OAuthAccessToken}
+     * @param array<string, string> $claims */
     private function createAccessToken(OAuthClient $client, string $grant, array $scopes, array $claims, ?string $userType, ?string $userId): array
     {
         [$publicId, $secret, $plaintext] = $this->makeOpaqueToken('spoat');

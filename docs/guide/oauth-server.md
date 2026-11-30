@@ -85,6 +85,26 @@ scope=invoices.read
 
 Client-credentials tokens authenticate as clients, not users.
 
+### Which tenant does a machine client act for?
+
+Give the client an owner and the token carries it. A resource server reads `owner_type` and `owner_id` from `$principal->claims` (and from the introspection response) and restricts the call to that company, without a `company:5` scope convention:
+
+```php
+new OAuthClientData(
+    name: 'Company 5 integration',
+    allowedGrants: ['client_credentials'],
+    allowedScopes: ['invoices.read'],
+    ownerType: App\Models\Company::class,
+    ownerId: '5',
+);
+
+// in a route behind sp.oauth
+$claims = request()->attributes->get('sp_oauth_principal')->claims;
+// ['owner_type' => 'App\\Models\\Company', 'owner_id' => '5']
+```
+
+A client without an owner gets no claims. Set `oauth_server.owner_claims` (`SP_JWT_OAUTH_OWNER_CLAIMS`) to `false` to turn this off.
+
 ## Protect Resource Routes
 
 ```php
