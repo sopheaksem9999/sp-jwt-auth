@@ -2,7 +2,9 @@
 
 All notable changes to `sopheak/sp-jwt-auth` will be documented in this file.
 
-## [Unreleased]
+## [1.1.0] - 2026-11-30
+
+Additive release: every new feature is off by default (the session routes, TOTP, strict PKCE, the new-device event and owner claims each need their own switch). `php artisan migrate` adds the TOTP tables, which stay empty until TOTP is enabled.
 
 ### Added
 - Authenticator-app (TOTP, RFC 6238) second factor: `TotpFactorBroker` (`enrol`, `confirm`, `verifyTotp`, `verifyRecoveryCode`, `disable`, `regenerateRecoveryCodes`), tables `sp_jwt_totp_factors` and `sp_jwt_totp_recovery_codes`, six `Totp*` events, and `totp` in the methods of an MFA challenge for a user with a confirmed authenticator. Off by default (`mfa.totp.enabled`). The secret is encrypted with its own key (`SP_JWT_TOTP_ENCRYPTION_KEY`, never `APP_KEY`); a time step is accepted once; five wrong codes lock the authenticator; recovery codes are hashed and single use. No new dependency.
