@@ -105,6 +105,63 @@ $claims = request()->attributes->get('sp_oauth_principal')->claims;
 
 A client without an owner gets no claims, with or without the option.
 
+## Device Authorization Grant (RFC 8628)
+
+For CLI, TV and kiosk apps that cannot open a browser: the device shows a short code, the user approves it on a phone or computer, and the device polls for tokens. Off by default:
+
+```env
+SP_JWT_OAUTH_DEVICE_ENABLED=true
+SP_JWT_OAUTH_DEVICE_VERIFICATION_URI=https://app.example.com/device
+```
+
+Give the client the grant (a public client needs no secret) and run `php artisan migrate` (a table `sp_oauth_device_codes` is created; only hashes are stored):
+
+```php
+new OAuthClientData(
+    name: 'Command line tool',
+    allowedGrants: ['urn:ietf:params:oauth:grant-type:device_code', 'refresh_token'],
+    allowedScopes: ['invoices.read'],
+    confidential: false,
+);
+```
+
+**1. The device asks for a code**
+
+```text
+POST /oauth/device_authorization
+client_id=...&scope=invoices.read
+```
+
+The answer is `device_code`, `user_code` (shown as `XXXX-XXXX`, consonants only), `verification_uri`, `verification_uri_complete`, `expires_in` (900) and `interval` (5). The device shows the user code and the URI, and keeps the device code.
+
+**2. The user approves on your verification page.** The page is yours (it needs a signed-in user), and it calls the service:
+
+```php
+$oauth = app(OAuthServerService::class);
+
+// After the user typed the code (any case, with or without the dash):
+$request = $oauth->resolveDeviceUserCode($input, throttleKey: (string) $user->getAuthIdentifier());
+// $request->client->name, $request->scopes: show them and ask.
+
+$oauth->approveDeviceCode($input, $user);   // or with an OAuthConsentContext to approve fewer scopes
+$oauth->denyDeviceCode($input, $user);
+```
+
+A wrong or expired code is a generic `invalid_grant`. Repeated wrong codes from one throttle key (default: the request IP) are refused for 15 minutes (`max_user_code_attempts`, default 5); a right code never resets the count. The approver can narrow the scopes through the consent, never widen them.
+
+**3. The device polls** `POST /oauth/token` with `grant_type=urn:ietf:params:oauth:grant-type:device_code`, `client_id` and `device_code`, every `interval` seconds:
+
+| Answer | Meaning |
+| --- | --- |
+| `authorization_pending` | Not approved yet: keep polling. |
+| `slow_down` | Polled inside the interval: the interval grows by 5 seconds. |
+| `access_denied` | The user refused. |
+| `expired_token` | Too late: start again. |
+| `invalid_grant` | Wrong, already used or another client's device code. |
+| tokens | Approved: the access token (and a refresh token when the client has `refresh_token`), once. |
+
+Events: `OAuthDeviceCodeApproved` and `OAuthDeviceCodeDenied` (ids only, never a code). Expired rows stay in the table; delete them with your own scheduled query on `expires_at`.
+
 ## Token Exchange (RFC 8693)
 
 A service that holds a user's access token can trade it for a **narrower** one, so a downstream service or an AI agent gets only what it needs. Off by default:

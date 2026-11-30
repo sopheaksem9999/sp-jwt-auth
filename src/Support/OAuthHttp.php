@@ -30,6 +30,15 @@ final class OAuthHttp
         }
     }
 
+    public static function deviceAuthorization(OAuthServerService $oauth, Request $request): JsonResponse
+    {
+        try {
+            return self::noStore(response()->json($oauth->requestDeviceAuthorization($request)->toArray()));
+        } catch (Throwable $throwable) {
+            return self::fail($throwable);
+        }
+    }
+
     public static function revoke(OAuthServerService $oauth, Request $request): JsonResponse
     {
         try {

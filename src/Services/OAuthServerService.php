@@ -12,6 +12,16 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Carbon\CarbonInterface;
 use InvalidArgumentException;
+use Sopheak\JwtAuth\Models\OAuthDeviceCode;
+use Sopheak\JwtAuth\Exceptions\OAuthSlowDownException;
+use Sopheak\JwtAuth\Exceptions\OAuthExpiredTokenException;
+use Sopheak\JwtAuth\Exceptions\OAuthAuthorizationPendingException;
+use Sopheak\JwtAuth\Exceptions\OAuthAccessDeniedException;
+use Sopheak\JwtAuth\Events\OAuthDeviceCodeDenied;
+use Sopheak\JwtAuth\Events\OAuthDeviceCodeApproved;
+use Sopheak\JwtAuth\DTO\OAuthDeviceCodeRequest;
+use Sopheak\JwtAuth\DTO\OAuthDeviceAuthorization;
+use Illuminate\Support\Facades\RateLimiter;
 use Sopheak\JwtAuth\DTO\OAuthAuthorizationCode as OAuthAuthorizationCodeDto;
 use Sopheak\JwtAuth\DTO\OAuthAuthorizationRequest;
 use Sopheak\JwtAuth\DTO\OAuthConsentContext;
@@ -40,6 +50,11 @@ final readonly class OAuthServerService
     private const string TOKEN_EXCHANGE_GRANT = 'urn:ietf:params:oauth:grant-type:token-exchange';
 
     private const string ACCESS_TOKEN_TYPE = 'urn:ietf:params:oauth:token-type:access_token';
+
+    private const string DEVICE_GRANT = 'urn:ietf:params:oauth:grant-type:device_code';
+
+    /** Consonants only, no vowels (no accidental words) and no look-alikes. */
+    private const string USER_CODE_ALPHABET = 'BCDFGHJKLMNPQRSTVWXZ';
 
     public function __construct(
         private OAuthClientRepository $clients,
@@ -152,6 +167,7 @@ final readonly class OAuthServerService
             'client_credentials' => $this->issueClientCredentialsToken($request),
             'refresh_token' => $this->issueRefreshToken($request),
             self::TOKEN_EXCHANGE_GRANT => $this->issueExchangedToken($request),
+            self::DEVICE_GRANT => $this->issueDeviceCodeToken($request),
             default => throw new OAuthUnsupportedGrantTypeException('OAuth grant type is unsupported.'),
         };
     }
@@ -388,6 +404,253 @@ final readonly class OAuthServerService
             expiresIn: max(0, (int) now()->diffInSeconds($access['record']->expires_at, false)),
             scopes: $scopes,
         );
+    }
+
+    /**
+     * RFC 8628 §3.1: a device asks for a device code and a user code. Show `userCode` and the
+     * verification URI to the user; the device keeps `deviceCode` and polls the token endpoint.
+     */
+    public function requestDeviceAuthorization(Request $request): OAuthDeviceAuthorization
+    {
+        $this->assertDeviceEnabled();
+
+        $client = $this->authenticatedClient($request, self::DEVICE_GRANT);
+        $scopes = $this->scopes->validateForClient($client, $this->scopes->parse($request->request->get('scope')));
+
+        [$publicId, $secret, $deviceCode] = $this->makeOpaqueToken('spdc');
+        $secretHash = $this->hasher->hash($secret);
+        $userCode = $this->generateUserCode();
+        $ttl = max(1, (int) config('sp-jwt-auth.oauth_server.device.ttl_minutes', 15));
+        $interval = max(1, (int) config('sp-jwt-auth.oauth_server.device.interval_seconds', 5));
+
+        OAuthDeviceCode::query()->create([
+            'id' => (string) Str::uuid(),
+            'client_id' => $client->id,
+            'device_public_id' => $publicId,
+            'device_secret_hash' => $secretHash['hash'],
+            'user_code_hash' => $this->hasher->hash($userCode)['hash'],
+            'hash_key_id' => $secretHash['hash_key_id'],
+            'scopes' => array_values($scopes),
+            'status' => 'pending',
+            'interval_seconds' => $interval,
+            'expires_at' => now()->addMinutes($ttl),
+        ]);
+
+        $formatted = substr($userCode, 0, 4) . '-' . substr($userCode, 4);
+        $uri = (string) (config('sp-jwt-auth.oauth_server.device.verification_uri') ?: url('/device'));
+
+        return new OAuthDeviceAuthorization(
+            deviceCode: $deviceCode,
+            userCode: $formatted,
+            verificationUri: $uri,
+            verificationUriComplete: $uri . (str_contains($uri, '?') ? '&' : '?') . 'user_code=' . $formatted,
+            expiresIn: $ttl * 60,
+            interval: $interval,
+        );
+    }
+
+    /**
+     * What to show on the verification page after the user typed a user code (any case, with or
+     * without the dash). A wrong or expired code is a generic `invalid_grant`, and repeated wrong codes
+     * from one throttle key (the signed-in user or the IP) are refused for a while.
+     *
+     * @param string|null $throttleKey who is guessing: pass the user id, or leave null for the request IP
+     */
+    public function resolveDeviceUserCode(string $userCode, ?string $throttleKey = null): OAuthDeviceCodeRequest
+    {
+        $this->assertDeviceEnabled();
+        $row = $this->pendingDeviceCode($userCode, $throttleKey, false);
+
+        $client = $this->clients->findActiveClient($row->client_id);
+
+        if (! $client instanceof OAuthClient) {
+            throw new OAuthInvalidGrantException('The code is invalid or has expired.');
+        }
+
+        return new OAuthDeviceCodeRequest($client, $row->scopes ?? [], $row->expires_at);
+    }
+
+    /**
+     * The user approved the request on the verification page. The approver may narrow the scope
+     * through `$consent`, never widen it.
+     *
+     * @throws OAuthInvalidGrantException for a wrong or expired code
+     * @throws OAuthInvalidScopeException when `$consent` asks for more than the device did
+     */
+    public function approveDeviceCode(string $userCode, Authenticatable $user, ?OAuthConsentContext $consent = null, ?string $throttleKey = null): void
+    {
+        $this->assertDeviceEnabled();
+
+        $row = DB::transaction(function () use ($userCode, $user, $consent, $throttleKey): OAuthDeviceCode {
+            $row = $this->pendingDeviceCode($userCode, $throttleKey, true);
+            $scopes = $row->scopes ?? [];
+
+            if ($consent instanceof OAuthConsentContext) {
+                if (array_diff($consent->scopes, $scopes) !== []) {
+                    throw new OAuthInvalidScopeException('OAuth scope is not allowed for this request.');
+                }
+
+                $scopes = array_values(array_unique($consent->scopes));
+            }
+
+            $row->forceFill([
+                'status' => 'approved',
+                'user_type' => $user::class,
+                'user_id' => (string) $user->getAuthIdentifier(),
+                'scopes' => $scopes,
+            ])->save();
+
+            return $row;
+        });
+
+        Event::dispatch(new OAuthDeviceCodeApproved($row->id, $row->client_id, $row->user_type, $row->user_id === null ? null : (string) $row->user_id));
+    }
+
+    /** The user refused on the verification page: the device's next poll is `access_denied`. */
+    public function denyDeviceCode(string $userCode, ?Authenticatable $user = null, ?string $throttleKey = null): void
+    {
+        $this->assertDeviceEnabled();
+
+        $row = DB::transaction(function () use ($userCode, $throttleKey): OAuthDeviceCode {
+            $row = $this->pendingDeviceCode($userCode, $throttleKey, true);
+            $row->forceFill(['status' => 'denied'])->save();
+
+            return $row;
+        });
+
+        Event::dispatch(new OAuthDeviceCodeDenied($row->id, $row->client_id, $user instanceof Authenticatable ? $user::class : null, $user instanceof Authenticatable ? (string) $user->getAuthIdentifier() : null));
+    }
+
+    private function assertDeviceEnabled(): void
+    {
+        if (! (bool) config('sp-jwt-auth.oauth_server.device.enabled', false)) {
+            throw new OAuthUnsupportedGrantTypeException('OAuth grant type is unsupported.');
+        }
+    }
+
+    private function generateUserCode(): string
+    {
+        $code = '';
+
+        for ($i = 0; $i < 8; $i++) {
+            $code .= self::USER_CODE_ALPHABET[random_int(0, strlen(self::USER_CODE_ALPHABET) - 1)];
+        }
+
+        return $code;
+    }
+
+    /** A user code as typed (any case, dash or spaces) reduced to its 8 letters, or '' when it cannot be one. */
+    private function normalizeUserCode(string $userCode): string
+    {
+        $normalized = (string) preg_replace('/[^A-Z]/', '', strtoupper($userCode));
+
+        return strlen($normalized) === 8 ? $normalized : '';
+    }
+
+    private function pendingDeviceCode(string $userCode, ?string $throttleKey, bool $lock): OAuthDeviceCode
+    {
+        $key = 'sp-oauth-device:' . ($throttleKey ?? (app()->bound('request') ? (string) request()->ip() : 'cli'));
+        $max = max(1, (int) config('sp-jwt-auth.oauth_server.device.max_user_code_attempts', 5));
+
+        if (RateLimiter::tooManyAttempts($key, $max)) {
+            throw new OAuthInvalidGrantException('Too many attempts. Try again later.');
+        }
+
+        $normalized = $this->normalizeUserCode($userCode);
+        $query = OAuthDeviceCode::query()
+            ->where('user_code_hash', $normalized === '' ? '' : $this->hasher->hash($normalized)['hash'])
+            ->where('status', 'pending')
+            ->whereNull('consumed_at')
+            ->where('expires_at', '>', now());
+
+        $row = ($lock ? $query->lockForUpdate() : $query)->first();
+
+        if (! $row instanceof OAuthDeviceCode) {
+            // A miss counts against the guesser; a hit is never counted back, so a valid code of one's own
+            // cannot be used to reset the count.
+            RateLimiter::hit($key, 900);
+
+            throw new OAuthInvalidGrantException('The code is invalid or has expired.');
+        }
+
+        return $row;
+    }
+
+    /**
+     * RFC 8628 §3.4: the device polls with its device code. Not approved yet is `authorization_pending`,
+     * polling faster than the interval is `slow_down` (and the interval grows by 5 seconds), a refusal is
+     * `access_denied`, an old code is `expired_token`; an approved code gives tokens once.
+     */
+    private function issueDeviceCodeToken(Request $request): OAuthTokenResponse
+    {
+        $this->assertDeviceEnabled();
+
+        $client = $this->authenticatedClient($request, self::DEVICE_GRANT);
+        $deviceCode = $request->request->get('device_code');
+
+        if (! is_string($deviceCode) || $deviceCode === '') {
+            throw new InvalidArgumentException('device_code is required.');
+        }
+
+        try {
+            [$publicId, $secret] = $this->parseToken($deviceCode);
+        } catch (OAuthMalformedTokenException) {
+            throw new OAuthInvalidGrantException('The device code is invalid.');
+        }
+
+        // The outcome is decided under a row lock and committed first; the refusals are thrown after it,
+        // so the poll bookkeeping (last poll, longer interval) is not rolled back with them.
+        [$status, $token] = DB::transaction(function () use ($client, $publicId, $secret): array {
+            $row = OAuthDeviceCode::query()->where('device_public_id', $publicId)->lockForUpdate()->first();
+
+            if (! $row instanceof OAuthDeviceCode
+                || $row->client_id !== $client->id
+                || $row->consumed_at !== null
+                || ! $this->hasher->verify($secret, $row->device_secret_hash, $row->hash_key_id)
+            ) {
+                return ['invalid', null];
+            }
+
+            if ($row->expires_at->isPast()) {
+                return ['expired', null];
+            }
+
+            $now = now();
+
+            if ($row->last_polled_at !== null && abs($row->last_polled_at->diffInSeconds($now)) < $row->interval_seconds) {
+                $row->forceFill(['interval_seconds' => $row->interval_seconds + 5, 'last_polled_at' => $now])->save();
+
+                return ['slow_down', null];
+            }
+
+            $row->last_polled_at = $now;
+
+            if ($row->status === 'denied') {
+                $row->forceFill(['consumed_at' => $now])->save();
+
+                return ['denied', null];
+            }
+
+            if ($row->status !== 'approved') {
+                $row->save();
+
+                return ['pending', null];
+            }
+
+            $row->forceFill(['consumed_at' => $now])->save();
+            $token = $this->issueTokenPair($client, self::DEVICE_GRANT, $row->scopes ?? [], [], $row->user_type, $row->user_id === null ? null : (string) $row->user_id);
+
+            return ['ok', $token];
+        });
+
+        return match ($status) {
+            'ok' => $token,
+            'pending' => throw new OAuthAuthorizationPendingException('The user has not approved the request yet.'),
+            'slow_down' => throw new OAuthSlowDownException('Polling too fast; wait longer between requests.'),
+            'denied' => throw new OAuthAccessDeniedException('The user denied the request.'),
+            'expired' => throw new OAuthExpiredTokenException('The device code has expired.'),
+            default => throw new OAuthInvalidGrantException('The device code is invalid.'),
+        };
     }
 
     private function issueRefreshToken(Request $request): OAuthTokenResponse

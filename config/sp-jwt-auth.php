@@ -204,6 +204,17 @@ return [
             // How many exchanges deep a token may be (an exchange of an exchange is depth 2).
             'max_depth' => (int) env('SP_JWT_OAUTH_TOKEN_EXCHANGE_MAX_DEPTH', 2),
         ],
+        // Device authorization grant (RFC 8628) for CLI and TV apps that cannot open a browser. Off by default;
+        // a client also needs the grant `urn:ietf:params:oauth:grant-type:device_code` in its allowed_grants.
+        'device' => [
+            'enabled' => filter_var(env('SP_JWT_OAUTH_DEVICE_ENABLED', false), FILTER_VALIDATE_BOOL),
+            'ttl_minutes' => (int) env('SP_JWT_OAUTH_DEVICE_TTL_MINUTES', 15),
+            'interval_seconds' => (int) env('SP_JWT_OAUTH_DEVICE_INTERVAL_SECONDS', 5),
+            // The page where the user types the code (yours). Defaults to url('/device').
+            'verification_uri' => env('SP_JWT_OAUTH_DEVICE_VERIFICATION_URI'),
+            // Wrong user codes allowed per throttle key (the user or IP) in 15 minutes.
+            'max_user_code_attempts' => (int) env('SP_JWT_OAUTH_DEVICE_MAX_USER_CODE_ATTEMPTS', 5),
+        ],
         'scopes' => [],
     ],
 

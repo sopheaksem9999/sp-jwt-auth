@@ -75,6 +75,8 @@ Each carries `factorId`, `userType` and `userId` only.
 - `OAuthAuthorizationDenied`
 - `OAuthTokenIssued`
 - `OAuthTokenExchanged`
+- `OAuthDeviceCodeApproved`
+- `OAuthDeviceCodeDenied`
 - `OAuthTokenRevoked`
 - `OAuthConsentRevoked`
 
