@@ -26,6 +26,17 @@ Event::listen(NewDeviceLogin::class, function (NewDeviceLogin $event): void {
 });
 ```
 
+## TOTP Events
+
+- `TotpEnrolled`
+- `TotpConfirmed`
+- `TotpCodeFailed`
+- `TotpLocked`
+- `TotpRecoveryCodeUsed`
+- `TotpDisabled`
+
+Each carries `factorId`, `userType` and `userId` only.
+
 ## Account Security Events
 
 - `MfaChallengeCreated`

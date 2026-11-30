@@ -38,6 +38,7 @@ description: "Feature-by-feature guide for sopheak/sp-jwt-auth."
 ## Features
 
 - [MFA and OTP](../features/mfa-otp.md)
+- [Authenticator App (TOTP)](../features/mfa-totp.md)
 - [Email Verification](../features/email-verification.md)
 - [Password Reset Tokens](../features/password-reset.md)
 - [API Keys](../features/api-keys.md)

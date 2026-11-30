@@ -40,6 +40,7 @@ Public links:
 ## Optional Modules
 
 - [MFA and OTP](./guide/mfa-otp.md)
+- [Authenticator App (TOTP)](./guide/mfa-totp.md)
 - [First-Factor OTP](./guide/first-factor-otp.md)
 - [Email Verification](./guide/email-verification.md)
 - [Password Reset Tokens](./guide/password-reset.md)

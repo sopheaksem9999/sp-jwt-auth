@@ -29,13 +29,30 @@ final class MfaChallengeBroker
             'user_id' => (string) $user->getAuthIdentifier(),
             'session_id' => $sessionId,
             'context' => $this->contextToArray($context),
-            'methods' => ['otp'],
+            'methods' => $this->methodsFor($user),
             'expires_at' => now()->addMinutes((int) config('sp-jwt-auth.mfa.challenge_ttl_minutes', 5)),
         ]);
 
         Event::dispatch(new MfaChallengeCreated($challenge));
 
         return $challenge;
+    }
+
+    /**
+     * The methods the user can answer this challenge with: always `otp`, plus `totp`
+     * when TOTP is on and the user has a confirmed authenticator.
+     *
+     * @return list<string>
+     */
+    private function methodsFor(Authenticatable $user): array
+    {
+        $methods = ['otp'];
+
+        if (app(TotpFactorBroker::class)->hasConfirmedFactor($user)) {
+            $methods[] = 'totp';
+        }
+
+        return $methods;
     }
 
     public function resolve(string $challengeId): MfaChallenge

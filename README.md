@@ -40,6 +40,7 @@ First-party frontend and mobile applications can use official client packages th
 | --- | --- | --- | --- |
 | Core JWT | `sp-jwt` guard, signed access tokens, persisted `jti`, scopes and claims, refresh rotation, revocation, signing-key rotation, and JWKS | Enabled | [Core JWT](https://sp-jwt-auth-docs.vercel.app/guide/core-jwt.html) |
 | Token context and scopes | Tenant, company, device, session, impersonation, and custom-claim context; scope middleware | Enabled | [Claims and scopes](https://sp-jwt-auth-docs.vercel.app/guide/token-context-scopes-claims.html) |
+| Authenticator App (TOTP) | Authenticator-app codes (RFC 6238) with recovery codes, as an MFA method | Disabled | [Authenticator App (TOTP)](https://sp-jwt-auth-docs.vercel.app/guide/mfa-totp.html) |
 | MFA and OTP | MFA challenges and one-time codes delivered through your app's email or phone/SMS provider | Disabled | [MFA and OTP](https://sp-jwt-auth-docs.vercel.app/guide/mfa-otp.html) |
 | First-factor OTP | Passwordless sign-in and sign-up with OTP sent to an email address or phone number; rate limits and app-owned user creation | Disabled | [First-factor OTP](https://sp-jwt-auth-docs.vercel.app/guide/first-factor-otp.html) |
 | Email verification | One-time, hashed email-verification tokens with app-owned delivery | Disabled | [Email verification](https://sp-jwt-auth-docs.vercel.app/guide/email-verification.html) |

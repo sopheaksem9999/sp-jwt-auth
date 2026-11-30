@@ -55,6 +55,20 @@ return [
             'max_attempts' => (int) env('SP_JWT_OTP_MAX_ATTEMPTS', 5),
             'resend_cooldown_seconds' => (int) env('SP_JWT_OTP_RESEND_COOLDOWN_SECONDS', 60),
         ],
+        // Authenticator-app codes (RFC 6238). The secret is encrypted with its own key, never APP_KEY:
+        // generate one with `php -r "echo 'base64:'.base64_encode(random_bytes(32));"`.
+        'totp' => [
+            'enabled' => filter_var(env('SP_JWT_TOTP_ENABLED', false), FILTER_VALIDATE_BOOL),
+            'encryption_key' => env('SP_JWT_TOTP_ENCRYPTION_KEY'),
+            'issuer' => env('SP_JWT_TOTP_ISSUER', env('APP_NAME', 'Laravel')),
+            'digits' => (int) env('SP_JWT_TOTP_DIGITS', 6),
+            'period' => (int) env('SP_JWT_TOTP_PERIOD', 30),
+            // Steps accepted either side of the current one (clock drift).
+            'window' => (int) env('SP_JWT_TOTP_WINDOW', 1),
+            'max_attempts' => (int) env('SP_JWT_TOTP_MAX_ATTEMPTS', 5),
+            'lockout_minutes' => (int) env('SP_JWT_TOTP_LOCKOUT_MINUTES', 15),
+            'recovery_codes' => (int) env('SP_JWT_TOTP_RECOVERY_CODES', 10),
+        ],
     ],
 
     'first_factor_otp' => [
