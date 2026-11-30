@@ -15,6 +15,8 @@ final readonly class OAuthClientData
         public bool $firstParty = false,
         public ?string $ownerType = null,
         public ?string $ownerId = null,
+        /** Client ids whose access tokens this client may exchange (RFC 8693); its own are always allowed. */
+        public array $exchangeSubjectClients = [],
     ) {
     }
 }

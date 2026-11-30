@@ -2,6 +2,11 @@
 
 All notable changes to `sopheak/sp-jwt-auth` will be documented in this file.
 
+## [Unreleased]
+
+### Added
+- OAuth token exchange (RFC 8693): `grant_type=urn:ietf:params:oauth:grant-type:token-exchange` trades an access token for a narrower one. Off by default (`oauth_server.token_exchange.enabled`, `SP_JWT_OAUTH_TOKEN_EXCHANGE_ENABLED`). The scope can only shrink, the lifetime never passes the subject's, the user stays the same, `act`, `exchanged_from` and `exchange_depth` claims record the chain, the depth is limited (`max_depth`, default 2) and no refresh token is issued. A client needs the grant and may exchange its own tokens; other clients' tokens only if listed in the new `OAuthClientData::$exchangeSubjectClients`. New nullable column `exchange_subject_clients` on `sp_oauth_clients` (run `php artisan migrate`) and the `OAuthTokenExchanged` event.
+
 ## [1.1.0] - 2026-11-30
 
 Additive release: every new feature is off by default (the session routes, TOTP, strict PKCE, the new-device event and owner claims each need their own switch). `php artisan migrate` adds the TOTP tables, which stay empty until TOTP is enabled.

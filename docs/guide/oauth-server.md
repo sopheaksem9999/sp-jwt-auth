@@ -105,6 +105,48 @@ $claims = request()->attributes->get('sp_oauth_principal')->claims;
 
 A client without an owner gets no claims, with or without the option.
 
+## Token Exchange (RFC 8693)
+
+A service that holds a user's access token can trade it for a **narrower** one, so a downstream service or an AI agent gets only what it needs. Off by default:
+
+```env
+SP_JWT_OAUTH_TOKEN_EXCHANGE_ENABLED=true
+SP_JWT_OAUTH_TOKEN_EXCHANGE_MAX_DEPTH=2
+```
+
+The calling client needs the grant, and (optionally) the clients whose tokens it may exchange. Its own tokens are always allowed; any other client's tokens are refused unless listed:
+
+```php
+new OAuthClientData(
+    name: 'Reporting agent',
+    allowedGrants: ['urn:ietf:params:oauth:grant-type:token-exchange'],
+    allowedScopes: ['invoices.read'],
+    exchangeSubjectClients: [$webAppClient->id],
+);
+```
+
+Run `php artisan migrate` (a nullable `exchange_subject_clients` column is added to `sp_oauth_clients`).
+
+```text
+POST /oauth/token
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange
+client_id=...&client_secret=...
+subject_token=<the user's access token>
+subject_token_type=urn:ietf:params:oauth:token-type:access_token
+scope=invoices.read
+```
+
+What the server enforces, none of it advisory:
+
+- **Scope only shrinks.** The requested scopes must be a subset of the subject token's *and* of the calling client's allowed scopes (`invalid_scope` otherwise). Without `scope`, the token gets what both allow.
+- **Lifetime only shortens.** The new token expires with the normal lifetime or the subject's expiry, whichever is earlier.
+- **Same user.** The new token belongs to the same user (or to no user, for a machine token). Its claims keep the subject's and add `act` (`{ client_id }`, nested one level per exchange), `exchanged_from` (the subject token id) and `exchange_depth`.
+- **A depth limit** (`max_depth`, default 2): an exchange of an exchange is depth 2, and one more is refused (`invalid_grant`).
+- **No refresh token** is issued.
+- A subject token that is unknown, revoked, expired or not the caller's to exchange all answer the same `invalid_grant`.
+
+Listen to `OAuthTokenExchanged` (`accessToken`, `subjectTokenId`, `clientId`) for audit. Limits: the response has no `issued_token_type`, and revoking the subject token later does not revoke tokens already exchanged from it (they end at the subject's expiry at the latest), so keep access token lifetimes short.
+
 ## Strict PKCE
 
 By default a public client must send a PKCE challenge and a confidential client may skip it, and the `plain` method is accepted. For OAuth 2.1 behaviour set `oauth_server.pkce_strict` (`SP_JWT_OAUTH_PKCE_STRICT=true`): every client must send a `code_challenge`, only `S256` is accepted, and the `code_verifier` at the token endpoint must be 43 to 128 characters from `A-Z a-z 0-9 - . _ ~` (RFC 7636 section 4.1), otherwise the code is refused as an invalid grant. Turn it on only after your clients send S256 challenges.

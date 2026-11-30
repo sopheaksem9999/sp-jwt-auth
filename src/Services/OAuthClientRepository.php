@@ -35,6 +35,7 @@ final readonly class OAuthClientRepository
             'redirect_uris' => array_values($data->redirectUris),
             'allowed_grants' => array_values($data->allowedGrants),
             'allowed_scopes' => array_values($data->allowedScopes),
+            'exchange_subject_clients' => array_values($data->exchangeSubjectClients),
             'secret_hash' => $hash['hash'],
             'hash_key_id' => $hash['hash_key_id'],
             'secret_preview' => $secret !== null ? substr($secret, 0, 8) . '...' . substr($secret, -4) : null,

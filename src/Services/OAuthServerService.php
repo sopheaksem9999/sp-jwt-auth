@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
+use Carbon\CarbonInterface;
 use InvalidArgumentException;
 use Sopheak\JwtAuth\DTO\OAuthAuthorizationCode as OAuthAuthorizationCodeDto;
 use Sopheak\JwtAuth\DTO\OAuthAuthorizationRequest;
@@ -21,8 +22,10 @@ use Sopheak\JwtAuth\Events\OAuthAuthorizationApproved;
 use Sopheak\JwtAuth\Events\OAuthAuthorizationDenied;
 use Sopheak\JwtAuth\Exceptions\OAuthInvalidClientException;
 use Sopheak\JwtAuth\Exceptions\OAuthInvalidGrantException;
+use Sopheak\JwtAuth\Exceptions\OAuthInvalidScopeException;
 use Sopheak\JwtAuth\Exceptions\OAuthMalformedTokenException;
 use Sopheak\JwtAuth\Exceptions\OAuthUnsupportedGrantTypeException;
+use Sopheak\JwtAuth\Events\OAuthTokenExchanged;
 use Sopheak\JwtAuth\Events\OAuthTokenIssued;
 use Sopheak\JwtAuth\Events\OAuthTokenRevoked;
 use Sopheak\JwtAuth\Models\OAuthAccessToken;
@@ -34,6 +37,10 @@ use Sopheak\JwtAuth\Support\LastUsedThrottle;
 
 final readonly class OAuthServerService
 {
+    private const string TOKEN_EXCHANGE_GRANT = 'urn:ietf:params:oauth:grant-type:token-exchange';
+
+    private const string ACCESS_TOKEN_TYPE = 'urn:ietf:params:oauth:token-type:access_token';
+
     public function __construct(
         private OAuthClientRepository $clients,
         private OAuthConsentRepository $consents,
@@ -144,6 +151,7 @@ final readonly class OAuthServerService
             'authorization_code' => $this->issueAuthorizationCodeToken($request),
             'client_credentials' => $this->issueClientCredentialsToken($request),
             'refresh_token' => $this->issueRefreshToken($request),
+            self::TOKEN_EXCHANGE_GRANT => $this->issueExchangedToken($request),
             default => throw new OAuthUnsupportedGrantTypeException('OAuth grant type is unsupported.'),
         };
     }
@@ -304,6 +312,84 @@ final readonly class OAuthServerService
         return ['owner_type' => $client->owner_type, 'owner_id' => (string) $client->owner_id];
     }
 
+    /**
+     * RFC 8693 token exchange: trade an access token this client may exchange for a narrower one.
+     *
+     * The scope can only shrink (a subset of the subject's and of this client's), the lifetime can only
+     * shorten (never past the subject's), the user stays the same, `act` records who acted, and the chain
+     * has a depth limit. No refresh token is issued.
+     */
+    private function issueExchangedToken(Request $request): OAuthTokenResponse
+    {
+        if (! (bool) config('sp-jwt-auth.oauth_server.token_exchange.enabled', false)) {
+            throw new OAuthUnsupportedGrantTypeException('OAuth grant type is unsupported.');
+        }
+
+        $client = $this->authenticatedClient($request, self::TOKEN_EXCHANGE_GRANT);
+
+        $subjectToken = $request->request->get('subject_token');
+
+        if (! is_string($subjectToken) || $subjectToken === '') {
+            throw new InvalidArgumentException('subject_token is required.');
+        }
+
+        if ($request->request->get('subject_token_type') !== self::ACCESS_TOKEN_TYPE) {
+            throw new InvalidArgumentException('subject_token_type must be ' . self::ACCESS_TOKEN_TYPE . '.');
+        }
+
+        try {
+            $subject = $this->validateResourceToken($subjectToken);
+        } catch (AuthenticationException|OAuthMalformedTokenException) {
+            throw new OAuthInvalidGrantException('The subject token is invalid.');
+        }
+
+        // The same answer for "not yours to exchange" and "not valid": nothing to learn about other clients' tokens.
+        if (! $client->allowsExchangeFrom($subject->clientId)) {
+            throw new OAuthInvalidGrantException('The subject token is invalid.');
+        }
+
+        $depth = (int) ($subject->claims['exchange_depth'] ?? 0) + 1;
+
+        if ($depth > max(1, (int) config('sp-jwt-auth.oauth_server.token_exchange.max_depth', 2))) {
+            throw new OAuthInvalidGrantException('The subject token has been exchanged too many times.');
+        }
+
+        $requested = $this->scopes->parse($request->request->get('scope'));
+
+        if ($requested === []) {
+            // Nothing asked for: what both the subject and this client allow.
+            $scopes = array_values(array_filter($subject->scopes, $client->allowsScope(...)));
+        } else {
+            $scopes = $this->scopes->validateForClient($client, $requested);
+
+            if (array_diff($scopes, $subject->scopes) !== []) {
+                throw new OAuthInvalidScopeException('OAuth scope is not allowed for this subject token.');
+            }
+        }
+
+        $claims = $subject->claims;
+        $actor = ['client_id' => $client->id];
+
+        if (isset($claims['act']) && is_array($claims['act'])) {
+            $actor['act'] = $claims['act'];
+        }
+
+        $claims['act'] = $actor;
+        $claims['exchanged_from'] = $subject->tokenId;
+        $claims['exchange_depth'] = $depth;
+
+        $access = $this->createAccessToken($client, self::TOKEN_EXCHANGE_GRANT, $scopes, $claims, $subject->userType, $subject->userId, $subject->expiresAt);
+
+        Event::dispatch(new OAuthTokenExchanged($access['record'], $subject->tokenId, $client->id));
+
+        return new OAuthTokenResponse(
+            accessToken: $access['plaintext'],
+            tokenType: 'Bearer',
+            expiresIn: max(0, (int) now()->diffInSeconds($access['record']->expires_at, false)),
+            scopes: $scopes,
+        );
+    }
+
     private function issueRefreshToken(Request $request): OAuthTokenResponse
     {
         return DB::transaction(function () use ($request): OAuthTokenResponse {
@@ -394,9 +480,17 @@ final readonly class OAuthServerService
         );
     }
 
+    /** The normal lifetime, but never later than $notAfter (an exchanged token does not outlive its subject). */
+    private function accessExpiry(?CarbonInterface $notAfter): CarbonInterface
+    {
+        $expires = now()->addMinutes((int) config('sp-jwt-auth.oauth_server.access_token_ttl_minutes', 60));
+
+        return $notAfter instanceof CarbonInterface && $notAfter->lessThan($expires) ? $notAfter : $expires;
+    }
+
     /** @return array{plaintext: string, record: OAuthAccessToken}
      * @param array<string, string> $claims */
-    private function createAccessToken(OAuthClient $client, string $grant, array $scopes, array $claims, ?string $userType, ?string $userId): array
+    private function createAccessToken(OAuthClient $client, string $grant, array $scopes, array $claims, ?string $userType, ?string $userId, ?CarbonInterface $notAfter = null): array
     {
         [$publicId, $secret, $plaintext] = $this->makeOpaqueToken('spoat');
         $hash = $this->hasher->hash($secret);
@@ -411,7 +505,7 @@ final readonly class OAuthServerService
             'hash_key_id' => $hash['hash_key_id'],
             'scopes' => array_values($scopes),
             'claims' => $claims,
-            'expires_at' => now()->addMinutes((int) config('sp-jwt-auth.oauth_server.access_token_ttl_minutes', 60)),
+            'expires_at' => $this->accessExpiry($notAfter),
         ]);
 
         Event::dispatch(new OAuthTokenIssued($record));

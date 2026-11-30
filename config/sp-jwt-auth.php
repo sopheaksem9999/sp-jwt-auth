@@ -197,6 +197,13 @@ return [
         'legacy_responses' => filter_var(env('SP_JWT_OAUTH_LEGACY_RESPONSES', false), FILTER_VALIDATE_BOOL),
         // Off by default. Put the client's owner (owner_type, owner_id) in client_credentials token claims.
         'owner_claims' => filter_var(env('SP_JWT_OAUTH_OWNER_CLAIMS', false), FILTER_VALIDATE_BOOL),
+        // Token exchange (RFC 8693): trade an access token for a narrower one. Off by default; a client also
+        // needs the grant `urn:ietf:params:oauth:grant-type:token-exchange` in its allowed_grants.
+        'token_exchange' => [
+            'enabled' => filter_var(env('SP_JWT_OAUTH_TOKEN_EXCHANGE_ENABLED', false), FILTER_VALIDATE_BOOL),
+            // How many exchanges deep a token may be (an exchange of an exchange is depth 2).
+            'max_depth' => (int) env('SP_JWT_OAUTH_TOKEN_EXCHANGE_MAX_DEPTH', 2),
+        ],
         'scopes' => [],
     ],
 

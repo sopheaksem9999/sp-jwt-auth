@@ -27,6 +27,7 @@ final class OAuthClient extends Model
         'redirect_uris' => 'array',
         'allowed_grants' => 'array',
         'allowed_scopes' => 'array',
+        'exchange_subject_clients' => 'array',
         'revoked_at' => 'datetime',
     ];
 
@@ -38,6 +39,12 @@ final class OAuthClient extends Model
     public function allowsGrant(string $grant): bool
     {
         return in_array($grant, $this->allowed_grants ?? [], true);
+    }
+
+    /** May this client exchange an access token that was issued to $clientId? Its own tokens always. */
+    public function allowsExchangeFrom(string $clientId): bool
+    {
+        return $clientId === $this->id || in_array($clientId, $this->exchange_subject_clients ?? [], true);
     }
 
     public function allowsScope(string $scope): bool
