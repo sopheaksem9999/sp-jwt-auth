@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Sopheak\JwtAuth\Tests\Feature;
 
+use Sopheak\JwtAuth\Models\OAuthClient;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Support\Facades\Route;
 use Sopheak\JwtAuth\DTO\OAuthClientData;
 use Sopheak\JwtAuth\DTO\OAuthConsentContext;
+use Sopheak\JwtAuth\Exceptions\OAuthInvalidGrantException;
 use Sopheak\JwtAuth\Models\OAuthAuthorizationCode;
 use Sopheak\JwtAuth\Services\OAuthClientRepository;
 use Sopheak\JwtAuth\Services\OAuthServerService;
@@ -167,5 +169,103 @@ final class OAuthServerTest extends TestCase
         ));
 
         $this->assertSame([], app(OAuthServerService::class)->validateResourceToken($token)->claims);
+    }
+
+    /** @return array{0: OAuthClient, 1: string} */
+    private function pkceClient(bool $confidential): array
+    {
+        config()->set('sp-jwt-auth.oauth_server.enabled', true);
+
+        $created = app(OAuthClientRepository::class)->createClient(new OAuthClientData(
+            name: 'PKCE client',
+            redirectUris: ['https://client.test/callback'],
+            allowedGrants: ['authorization_code'],
+            allowedScopes: ['invoices.read'],
+            confidential: $confidential,
+        ));
+
+        return [$created->client, (string) $created->plaintextSecret];
+    }
+
+    /**
+     * @param array<string, string> $pkce
+     */
+    private function authorize(string $clientId, array $pkce): mixed
+    {
+        return app(OAuthServerService::class)->validateAuthorizationRequest(request()->create('/oauth/authorize', 'GET', [
+            'response_type' => 'code',
+            'client_id' => $clientId,
+            'redirect_uri' => 'https://client.test/callback',
+            'scope' => 'invoices.read',
+        ] + $pkce));
+    }
+
+    public function test_strict_pkce_requires_a_challenge_even_from_a_confidential_client(): void
+    {
+        [$client] = $this->pkceClient(true);
+
+        // Today's behaviour: a confidential client may skip PKCE.
+        $this->assertNotNull($this->authorize($client->id, []));
+
+        config()->set('sp-jwt-auth.oauth_server.pkce_strict', true);
+        $this->expectExceptionMessage('OAuth clients must use PKCE.');
+        $this->authorize($client->id, []);
+    }
+
+    public function test_strict_pkce_refuses_the_plain_method(): void
+    {
+        [$client] = $this->pkceClient(false);
+        $this->assertNotNull($this->authorize($client->id, ['code_challenge' => 'plain-challenge', 'code_challenge_method' => 'plain']));
+
+        config()->set('sp-jwt-auth.oauth_server.pkce_strict', true);
+        $this->expectExceptionMessage('OAuth PKCE code challenge method is invalid.');
+        $this->authorize($client->id, ['code_challenge' => 'plain-challenge']);
+    }
+
+    public function test_strict_pkce_refuses_a_verifier_that_is_too_short_or_has_bad_characters(): void
+    {
+        config()->set('sp-jwt-auth.oauth_server.pkce_strict', true);
+        [$client] = $this->pkceClient(false);
+        $user = $this->createUser();
+        $service = app(OAuthServerService::class);
+
+        foreach (['short-verifier', str_repeat('a', 129), str_repeat('a', 42) . ' '] as $bad) {
+            $challenge = rtrim(strtr(base64_encode(hash('sha256', $bad, true)), '+/', '-_'), '=');
+            $code = $service->approveAuthorizationRequest(
+                $this->authorize($client->id, ['code_challenge' => $challenge, 'code_challenge_method' => 'S256']),
+                $user,
+                new OAuthConsentContext(scopes: ['invoices.read'], remember: false),
+            );
+
+            try {
+                $service->issueTokenFromRequest(request()->create('/oauth/token', 'POST', [
+                    'grant_type' => 'authorization_code',
+                    'client_id' => $client->id,
+                    'redirect_uri' => 'https://client.test/callback',
+                    'code' => $code->code,
+                    'code_verifier' => $bad,
+                ]));
+                $this->fail('A verifier of the wrong shape was accepted: ' . $bad);
+            } catch (OAuthInvalidGrantException $exception) {
+                $this->assertStringContainsString('invalid', strtolower($exception->getMessage()));
+            }
+        }
+
+        // A verifier of the right shape still works.
+        $good = str_repeat('a', 43);
+        $challenge = rtrim(strtr(base64_encode(hash('sha256', $good, true)), '+/', '-_'), '=');
+        $code = $service->approveAuthorizationRequest(
+            $this->authorize($client->id, ['code_challenge' => $challenge, 'code_challenge_method' => 'S256']),
+            $user,
+            new OAuthConsentContext(scopes: ['invoices.read'], remember: false),
+        );
+        $token = $service->issueTokenFromRequest(request()->create('/oauth/token', 'POST', [
+            'grant_type' => 'authorization_code',
+            'client_id' => $client->id,
+            'redirect_uri' => 'https://client.test/callback',
+            'code' => $code->code,
+            'code_verifier' => $good,
+        ]));
+        $this->assertSame('Bearer', $token->tokenType);
     }
 }

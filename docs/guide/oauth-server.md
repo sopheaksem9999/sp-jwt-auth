@@ -105,6 +105,10 @@ $claims = request()->attributes->get('sp_oauth_principal')->claims;
 
 A client without an owner gets no claims. Set `oauth_server.owner_claims` (`SP_JWT_OAUTH_OWNER_CLAIMS`) to `false` to turn this off.
 
+## Strict PKCE
+
+By default a public client must send a PKCE challenge and a confidential client may skip it, and the `plain` method is accepted. For OAuth 2.1 behaviour set `oauth_server.pkce_strict` (`SP_JWT_OAUTH_PKCE_STRICT=true`): every client must send a `code_challenge`, only `S256` is accepted, and the `code_verifier` at the token endpoint must be 43 to 128 characters from `A-Z a-z 0-9 - . _ ~` (RFC 7636 section 4.1), otherwise the code is refused as an invalid grant. Turn it on only after your clients send S256 challenges.
+
 ## Protect Resource Routes
 
 ```php

@@ -176,6 +176,8 @@ return [
         'refresh_token_ttl_days' => (int) env('SP_JWT_OAUTH_REFRESH_TOKEN_TTL_DAYS', 30),
         'auth_code_ttl_minutes' => (int) env('SP_JWT_OAUTH_AUTH_CODE_TTL_MINUTES', 10),
         'require_pkce_for_public_clients' => filter_var(env('SP_JWT_OAUTH_REQUIRE_PKCE_FOR_PUBLIC_CLIENTS', true), FILTER_VALIDATE_BOOL),
+        // Strict PKCE (OAuth 2.1): every client sends a challenge, only S256 is accepted, and the verifier must be 43-128 unreserved characters. Off keeps today's behaviour.
+        'pkce_strict' => filter_var(env('SP_JWT_OAUTH_PKCE_STRICT', false), FILTER_VALIDATE_BOOL),
         'issuer' => env('SP_JWT_OAUTH_ISSUER', env('SP_JWT_ISSUER', env('APP_URL'))),
         // true keeps the pre-0.1.25 response shapes (framework error bodies, camelCase introspection).
         'legacy_responses' => filter_var(env('SP_JWT_OAUTH_LEGACY_RESPONSES', false), FILTER_VALIDATE_BOOL),

@@ -63,11 +63,17 @@ final readonly class OAuthServerService
         $codeChallenge = $request->query('code_challenge');
         $codeChallengeMethod = $request->query('code_challenge_method', $codeChallenge !== null ? 'plain' : null);
 
+        $strict = $this->pkceStrict();
+
+        if ($strict && ! is_string($codeChallenge)) {
+            throw new InvalidArgumentException('OAuth clients must use PKCE.');
+        }
+
         if (! $client->confidential && (bool) config('sp-jwt-auth.oauth_server.require_pkce_for_public_clients', true) && ! is_string($codeChallenge)) {
             throw new InvalidArgumentException('Public OAuth clients must use PKCE.');
         }
 
-        if ($codeChallengeMethod !== null && ! in_array($codeChallengeMethod, ['plain', 'S256'], true)) {
+        if ($codeChallengeMethod !== null && ! in_array($codeChallengeMethod, $strict ? ['S256'] : ['plain', 'S256'], true)) {
             throw new InvalidArgumentException('OAuth PKCE code challenge method is invalid.');
         }
 
@@ -434,6 +440,15 @@ final readonly class OAuthServerService
         return $plaintext;
     }
 
+    /**
+     * Strict PKCE (`oauth_server.pkce_strict`): every client sends a challenge, only the
+     * S256 method is accepted, and the verifier must have the RFC 7636 shape.
+     */
+    private function pkceStrict(): bool
+    {
+        return (bool) config('sp-jwt-auth.oauth_server.pkce_strict', false);
+    }
+
     private function validPkce(OAuthAuthorizationCode $code, string $verifier): bool
     {
         if ($code->code_challenge === null) {
@@ -441,6 +456,11 @@ final readonly class OAuthServerService
         }
 
         if ($verifier === '') {
+            return false;
+        }
+
+        // RFC 7636 §4.1: 43 to 128 characters of the unreserved set.
+        if ($this->pkceStrict() && preg_match('/^[A-Za-z0-9\-._~]{43,128}$/', $verifier) !== 1) {
             return false;
         }
 
