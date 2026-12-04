@@ -28,6 +28,7 @@ jobs:
         php:
           - '8.3'
           - '8.4'
+          - '8.5'
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,6 +39,7 @@ jobs:
         uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
         with:
           php-version: ${{ matrix.php }}
+          ini-values: memory_limit=512M
           coverage: none
           tools: composer:v2
 
@@ -54,6 +56,16 @@ jobs:
 
       - name: Install dependencies
         run: composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Install Pun 0.4.7
+        env:
+          PUN_INSTALL: ${{ runner.temp }}/pun
+        run: |
+          installer="$RUNNER_TEMP/pun-install.sh"
+          curl --proto '=https' --tlsv1.2 -fsSL https://raw.githubusercontent.com/shipfastlabs/pun/v0.4.7/docs/public/install -o "$installer"
+          printf '%s  %s\n' 3c829d6f0dfc348f0e037cafc792203876ea6c07d6dd0ab4ecba76b5dfc0714d "$installer" | sha256sum -c -
+          sh "$installer" v0.4.7
+          printf '%s\n' "$PUN_INSTALL/bin" >> "$GITHUB_PATH"
 
       - name: Run quality gate
         run: composer quality

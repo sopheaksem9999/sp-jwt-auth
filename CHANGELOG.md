@@ -2,6 +2,11 @@
 
 All notable changes to `sopheak/sp-jwt-auth` will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Dev tooling uses Pun 0.4.7 for PSR-12 formatting and linting in place of PHP-CS-Fixer. The quality gate also runs Rector, PHPStan, and PHPUnit on PHP 8.3 through 8.5.
+
 ## [1.2.0] - 2026-11-30
 
 Additive release: token exchange and the device grant are both off by default. `php artisan migrate` adds a nullable `exchange_subject_clients` column to `sp_oauth_clients` and the `sp_oauth_device_codes` table; nothing reads them until the matching option is turned on.

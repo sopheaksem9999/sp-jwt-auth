@@ -34,12 +34,14 @@ Matrix:
 
 - PHP 8.3
 - PHP 8.4
+- PHP 8.5
 
 Steps:
 
 1. Validates `composer.json`.
 2. Resolves dependencies with Composer.
-3. Runs `composer quality`, which includes Rector dry-run, PHPStan, and PHPUnit.
+3. Installs Pun 0.4.7 with the versioned installer and verifies the installer checksum.
+4. Runs `composer quality` with Pun format and lint checks, Rector dry-run, PHPStan, and PHPUnit.
 
 ---
 

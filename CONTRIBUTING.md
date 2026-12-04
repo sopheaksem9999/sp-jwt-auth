@@ -6,16 +6,23 @@ Thanks for helping improve `sopheak/sp-jwt-auth`.
 
 ```bash
 composer install
+pun_installer=$(mktemp)
+curl -fsSL https://punphp.com/install -o "$pun_installer" && sh "$pun_installer" v0.4.7
+rm -f "$pun_installer"
+export PATH="$HOME/.pun/bin:$PATH"
 composer quality
 ```
 
-`composer quality` runs Rector dry-run, PHPStan, and PHPUnit. For a smaller loop, run:
+`composer quality` runs Pun format and lint checks, Rector dry-run, PHPStan, and PHPUnit. Run individual checks while developing.
 
 ```bash
 composer test -- --filter=<TestClass>
 composer analyse
 composer format-check
+composer lint
 ```
+
+Use `composer format` to apply PSR-12 formatting. Pun lint tracks existing findings in `pun-baseline.toml` so new findings fail the gate.
 
 ## Pull Requests
 

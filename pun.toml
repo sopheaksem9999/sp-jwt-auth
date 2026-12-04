@@ -1,0 +1,20 @@
+[format]
+preset = "psr12"
+
+# Pun runs the available counterparts to the Rector sets. Composer quality
+# also runs Rector and PHPStan.
+[lint]
+sets = [
+    "rector/php-sets",
+    "rector/dead-code",
+    "rector/code-quality",
+    "rector/coding-style",
+    "rector/type-declaration",
+    "rector/privatization",
+    "rector/type-declaration-docblocks",
+]
+baseline = "pun-baseline.toml"
+
+[[lint.overrides]]
+files = ["src/**/*.php", "tests/**/*.php"]
+rules = { "statements/require-strict-types" = "error" }

@@ -41,7 +41,7 @@ This document outlines the governance structure, decision-making processes, cont
 
 All contributions must satisfy the package quality gates before merging:
 1. **Quality Gate:** `composer quality` must pass without warnings:
-   - Format check: Rector rules with strict types (`declare(strict_types=1);`).
+   - Format and lint: Pun PSR-12 formatting and lint checks, including strict types (`declare(strict_types=1);`) in source and tests, plus a Rector dry-run.
    - Static analysis: PHPStan level 0+ with zero errors.
    - Test suite: PHPUnit tests passing 100% across supported PHP versions (PHP 8.3, 8.4, and 8.5).
 2. **Supply-Chain Integrity:**

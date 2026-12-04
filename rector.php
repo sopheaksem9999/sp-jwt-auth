@@ -2,7 +2,6 @@
 
 use Rector\CodeQuality\Rector\Empty_\SimplifyEmptyCheckOnEmptyArrayRector;
 use Rector\Config\RectorConfig;
-use Rector\TypeDeclaration\Rector\StmtsAwareInterface\DeclareStrictTypesRector;
 
 return RectorConfig::configure()
     ->withSkip([
@@ -12,9 +11,6 @@ return RectorConfig::configure()
     ->withPaths([
         __DIR__ . '/src',
         __DIR__ . '/tests',
-    ])
-    ->withRules([
-        DeclareStrictTypesRector::class,
     ])
     ->withPhpSets(php84: true)
     ->withImportNames(importNames: true, removeUnusedImports: true)

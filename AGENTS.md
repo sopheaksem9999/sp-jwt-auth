@@ -10,7 +10,7 @@
 
 - `src/` has real code (Console, Contracts, DTO, Events, Guards, Http, Models, Security, Services, Signing, Support, Testing, Traits)
 - `tests/` has Unit + Feature tests + TestCase base class; `tests/Fixtures/keys/*.pem` are committed test-only keys
-- Active branch is `develop`; `main` is the release branch (CI runs `composer quality` on both, PHP 8.3/8.4)
+- Active branch is `develop`; `main` is the release branch (CI runs `composer quality` on both, PHP 8.3/8.4/8.5)
 - Version is bumped in lockstep across `VERSION` and `CHANGELOG.md` (currently 1.0.0); `composer.json` has no `version` field — Packagist derives it from git tags, and `composer validate --strict` rejects the field
 - `composer.lock` is gitignored — installs float on latest deps (CI runs `composer update`)
 
@@ -20,10 +20,13 @@
 |---|---|---|
 | Test | `composer test` or `vendor/bin/phpunit` | Use `--filter=<TestClass>` to run one |
 | Static analysis | `composer analyse` | Runs `phpstan analyse src tests`; **no phpstan.neon exists — runs at PHPStan level 0 defaults** (larastan installed but not wired up) |
-| Format (Rector) | `composer format` | PHP 8.4 sets + import names + `declare(strict_types=1)`; only touches `src/` + `tests/` |
-| Format check | `composer format-check` | Rector dry-run; skip when editing docs/config |
-| Quality gate | `composer quality` | format-check → analyse → test (that order) |
-| PHP-CS-Fixer | `./vendor/bin/php-cs-fixer fix --dry-run --diff` | Config: `@auto` rules; not part of the quality gate |
+| Format | `composer format` | Pun 0.4.7 with the PSR-12 preset |
+| Format check | `composer format-check` | Runs `pun format --test --no-cache` |
+| Lint | `composer lint` | Runs `pun lint --no-cache` and checks for new findings |
+| Rector | `composer rector:check` | Dry-run on `src/` and `tests/`; use `composer rector:fix` to apply Rector rules |
+| Quality gate | `composer quality` | Pun format check → Pun lint → Rector dry-run → PHPStan → PHPUnit |
+
+Install Pun 0.4.7 using the instructions in [CONTRIBUTING.md](CONTRIBUTING.md) before running the quality gate.
 
 Package Artisan commands: `sp-jwt-auth:install --keys`, `sp-jwt-auth:setup --keys`, `sp-jwt-auth:keys`, `sp-jwt-auth:jwks`, `sp-jwt-auth:prune`, `sp-jwt-auth:validate [--fix] [--json]`, `sp-jwt-auth:boost`, `sp-jwt-auth:agent [--force|--skill|--rules|--mcp]`, `sp-jwt-auth:mcp`.
 

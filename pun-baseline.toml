@@ -1,0 +1,58 @@
+# Pun's lint baseline: problems `pun lint` doesn't report. Regenerate it with
+# `pun lint --generate-baseline`.
+
+variant = "loose"
+
+[[issues]]
+file = "database/migrations/2026_10_26_000001_add_sp_oauth_auth_codes_active_index.php"
+code = "lint/php-8.3/add-const-type"
+message = "Type the class constants from their values."
+count = 1
+
+[[issues]]
+file = "routes/devices.php"
+code = "lint/style/prefer-catch-name-from-type"
+message = "Name the caught exception `$authenticationException` after its type."
+count = 2
+
+[[issues]]
+file = "routes/devices.php"
+code = "lint/types/add-closure-return-type"
+message = 'Add the `\Illuminate\Http\JsonResponse|\Illuminate\Http\Response` return type.'
+count = 1
+
+[[issues]]
+file = "routes/jwks.php"
+code = "lint/php-7.4/prefer-arrow-function"
+message = "Change the closure to an arrow function."
+count = 1
+
+[[issues]]
+file = "routes/oauth.php"
+code = "lint/types/add-arrow-function-return-type"
+message = 'Add the `\Illuminate\Http\JsonResponse` return type.'
+count = 4
+
+[[issues]]
+file = "routes/otp.php"
+code = "lint/style/prefer-catch-name-from-type"
+message = "Name the caught exception `$invalidArgumentException` after its type."
+count = 4
+
+[[issues]]
+file = "routes/sessions.php"
+code = "lint/types/prefer-explicit-null-instanceof"
+message = "Check a nullable object with `instanceof`."
+count = 1
+
+[[issues]]
+file = "routes/token.php"
+code = "lint/style/prefer-catch-name-from-type"
+message = "Name the caught exception `$authenticationException` after its type."
+count = 1
+
+[[issues]]
+file = "src/Console/KeysCommand.php"
+code = "lint/dead-code/no-useless-cast"
+message = "This cast does not change the value's type; remove it."
+count = 1
