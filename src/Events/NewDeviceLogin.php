@@ -18,5 +18,6 @@ final readonly class NewDeviceLogin
     public function __construct(
         public Authenticatable $user,
         public JwtAccessToken $accessToken,
-    ) {}
+    ) {
+    }
 }

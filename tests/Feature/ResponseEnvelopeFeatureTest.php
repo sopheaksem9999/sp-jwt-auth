@@ -49,7 +49,7 @@ final class ResponseEnvelopeFeatureTest extends TestCase
 
     public function test_serialize_non_model_user_returns_id_only(): void
     {
-        $principal = new class implements Authenticatable {
+        $principal = new class () implements Authenticatable {
             public function getAuthIdentifierName(): string
             {
                 return 'id';

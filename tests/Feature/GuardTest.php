@@ -17,7 +17,7 @@ final class GuardTest extends TestCase
 {
     public function test_auth_api_authenticates_valid_bearer_token(): void
     {
-        Route::middleware('auth:api')->get('/guard-user', fn(): array => [
+        Route::middleware('auth:api')->get('/guard-user', fn (): array => [
             'id' => auth('api')->id(),
             'can_client' => auth('api')->user()->tokenCan('client'),
         ]);
@@ -33,7 +33,7 @@ final class GuardTest extends TestCase
 
     public function test_guard_rejects_token_issued_to_a_different_model_class(): void
     {
-        Route::middleware('auth:api')->get('/guard-model-mismatch', fn(): array => ['id' => auth('api')->id()]);
+        Route::middleware('auth:api')->get('/guard-model-mismatch', fn (): array => ['id' => auth('api')->id()]);
 
         $user = $this->createUser();
         $pair = app(JwtTokenService::class)->issueTokenPair($user, TokenContext::make());

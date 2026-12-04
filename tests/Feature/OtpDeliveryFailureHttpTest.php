@@ -41,7 +41,7 @@ final class OtpDeliveryFailureHttpTest extends TestCase
             }
         });
 
-        $this->app->instance(FirstFactorUserResolver::class, new readonly class implements FirstFactorUserResolver {
+        $this->app->instance(FirstFactorUserResolver::class, new readonly class () implements FirstFactorUserResolver {
             public function resolve(OtpDestination $destination, string $purpose): ?Authenticatable
             {
                 return null;

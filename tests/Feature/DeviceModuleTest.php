@@ -248,7 +248,7 @@ final class DeviceModuleTest extends TestCase
 
     public function test_custom_verifier_is_used_when_attestation_is_sent_or_required(): void
     {
-        $this->app->instance(AttestationVerifier::class, new class implements AttestationVerifier {
+        $this->app->instance(AttestationVerifier::class, new class () implements AttestationVerifier {
             public function verify(DeviceRegistration|Device $subject, array $attestation): bool
             {
                 return ($attestation['token'] ?? null) === 'good';

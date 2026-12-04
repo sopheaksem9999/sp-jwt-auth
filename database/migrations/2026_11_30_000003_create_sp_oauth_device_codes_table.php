@@ -9,7 +9,7 @@ use Sopheak\JwtAuth\Support\UserIdColumn;
 
 // Device authorization grant (RFC 8628). Always created and left empty unless
 // sp-jwt-auth.oauth_server.device.enabled is true. Only hashes are stored.
-return new class extends Migration {
+return new class () extends Migration {
     public function up(): void
     {
         Schema::create('sp_oauth_device_codes', function (Blueprint $table): void {

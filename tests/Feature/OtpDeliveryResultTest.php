@@ -33,7 +33,7 @@ final class OtpDeliveryResultTest extends TestCase
     {
         parent::setUp();
 
-        $this->app->instance(FirstFactorUserResolver::class, new readonly class implements FirstFactorUserResolver {
+        $this->app->instance(FirstFactorUserResolver::class, new readonly class () implements FirstFactorUserResolver {
             public function resolve(OtpDestination $destination, string $purpose): ?Authenticatable
             {
                 return null;
@@ -54,7 +54,7 @@ final class OtpDeliveryResultTest extends TestCase
     /** A legacy sender: implements only the original void contract. */
     private function legacySender(): object
     {
-        return new class implements OtpChannelSender {
+        return new class () implements OtpChannelSender {
             public int $sent = 0;
 
             public function send(OtpDispatch $dispatch): void
@@ -188,7 +188,7 @@ final class OtpDeliveryResultTest extends TestCase
 
     public function test_legacy_sender_that_throws_leaves_no_orphaned_row(): void
     {
-        $this->app->instance(OtpChannelSender::class, new class implements OtpChannelSender {
+        $this->app->instance(OtpChannelSender::class, new class () implements OtpChannelSender {
             public function send(OtpDispatch $dispatch): void
             {
                 throw new RuntimeException('gateway down');
@@ -207,7 +207,7 @@ final class OtpDeliveryResultTest extends TestCase
 
     public function test_legacy_sender_that_throws_does_not_arm_the_resend_cooldown(): void
     {
-        $this->app->instance(OtpChannelSender::class, new class implements OtpChannelSender {
+        $this->app->instance(OtpChannelSender::class, new class () implements OtpChannelSender {
             public function send(OtpDispatch $dispatch): void
             {
                 throw new RuntimeException('gateway down');
@@ -230,7 +230,7 @@ final class OtpDeliveryResultTest extends TestCase
 
     public function test_result_aware_sender_that_throws_leaves_no_orphaned_row(): void
     {
-        $this->app->instance(OtpDeliveryAwareSender::class, new class implements OtpDeliveryAwareSender {
+        $this->app->instance(OtpDeliveryAwareSender::class, new class () implements OtpDeliveryAwareSender {
             public function deliver(OtpDispatch $dispatch): OtpDeliveryResult
             {
                 throw new RuntimeException('connection reset');
@@ -251,7 +251,7 @@ final class OtpDeliveryResultTest extends TestCase
 
     public function test_sender_implementing_both_contracts_prefers_deliver(): void
     {
-        $sender = new class implements OtpChannelSender, OtpDeliveryAwareSender {
+        $sender = new class () implements OtpChannelSender, OtpDeliveryAwareSender {
             public int $sent = 0;
 
             public int $delivered = 0;

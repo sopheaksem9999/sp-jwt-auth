@@ -12,7 +12,9 @@ use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
 
 final readonly class FirstFactorOtpRatePolicy
 {
-    public function __construct(private SecretHasher $hasher) {}
+    public function __construct(private SecretHasher $hasher)
+    {
+    }
 
     /**
      * Reserve all send allowances before creating or delivering a challenge.

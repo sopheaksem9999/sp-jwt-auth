@@ -9,7 +9,7 @@ use Sopheak\JwtAuth\Support\UserIdColumn;
 
 // Always created (like the other optional modules) and left empty unless
 // sp-jwt-auth.mfa.totp.enabled is true.
-return new class extends Migration {
+return new class () extends Migration {
     public function up(): void
     {
         Schema::create('sp_jwt_totp_factors', function (Blueprint $table): void {

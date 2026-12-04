@@ -17,4 +17,3 @@ final class UserIdColumnMigrationTest extends TestCase
         $this->assertSame('integer', Schema::getColumnType('sp_oauth_consents', 'user_id'));
     }
 }
-

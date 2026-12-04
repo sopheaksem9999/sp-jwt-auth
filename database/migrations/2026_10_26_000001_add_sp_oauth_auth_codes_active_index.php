@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Schema;
  * sp_oauth_auth_codes table, create it first with CREATE INDEX CONCURRENTLY (outside a
  * transaction); this migration then skips.
  */
-return new class extends Migration {
+return new class () extends Migration {
     private const INDEX = 'sp_oauth_auth_codes_active_index';
 
     public function up(): void

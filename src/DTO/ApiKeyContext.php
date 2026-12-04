@@ -18,7 +18,8 @@ final readonly class ApiKeyContext
         public ?array $allowedIps = null,
         public ?string $createdByType = null,
         public ?string $createdById = null,
-    ) {}
+    ) {
+    }
 
     public static function forCompany(
         int|string $companyId,

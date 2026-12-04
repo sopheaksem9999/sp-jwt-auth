@@ -36,7 +36,8 @@ final readonly class JwtTokenService
         private SigningKeyRepository $keys,
         private SecretHasher $hasher,
         private HookRegistry $hooks,
-    ) {}
+    ) {
+    }
 
     public function issueTokenPair(Authenticatable $user, TokenContext $context): TokenPair
     {
@@ -321,7 +322,7 @@ final readonly class JwtTokenService
             ->where('user_type', $userType)
             ->where('user_id', $userId)
             ->where('device_id', $deviceId)
-            ->when($exceptSessionId !== null, fn($query) => $query->where('session_id', '!=', $exceptSessionId))
+            ->when($exceptSessionId !== null, fn ($query) => $query->where('session_id', '!=', $exceptSessionId))
             ->pluck('session_id')
             ->all();
 

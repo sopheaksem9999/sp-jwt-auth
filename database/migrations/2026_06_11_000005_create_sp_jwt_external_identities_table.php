@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Sopheak\JwtAuth\Support\UserIdColumn;
 
-return new class extends Migration {
+return new class () extends Migration {
     public function up(): void
     {
         Schema::create('sp_jwt_external_identities', function (Blueprint $table): void {

@@ -135,7 +135,7 @@ final class FirstFactorOtpRatePolicyTest extends TestCase
     {
         config()->set('sp-jwt-auth.first_factor_otp.limits.sms_per_project', ['max_attempts' => 1, 'decay_seconds' => 3600]);
 
-        $sender = new class implements OtpChannelSender {
+        $sender = new class () implements OtpChannelSender {
             public bool $fail = true;
 
             public function send(OtpDispatch $dispatch): void
@@ -168,7 +168,9 @@ final class FirstFactorOtpRatePolicyTest extends TestCase
         $sender = new class ($broker) implements OtpChannelSender {
             public bool $blocked = false;
 
-            public function __construct(private readonly FirstFactorOtpBroker $broker) {}
+            public function __construct(private readonly FirstFactorOtpBroker $broker)
+            {
+            }
 
             public function send(OtpDispatch $dispatch): void
             {

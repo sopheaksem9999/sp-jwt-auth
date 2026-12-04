@@ -22,7 +22,7 @@ final class DefaultFirstFactorUserResolver implements FirstFactorUserResolver
         $model = $this->modelClass();
         $column = $this->columnFor($destination->channel);
 
-        if ($column === null || ! Schema::hasColumn((new $model)->getTable(), $column)) {
+        if ($column === null || ! Schema::hasColumn((new $model())->getTable(), $column)) {
             return null;
         }
 

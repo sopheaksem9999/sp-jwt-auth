@@ -364,7 +364,7 @@ final class FirstFactorOtpBrokerTest extends TestCase
 
         Event::fake([OtpCodeCreated::class, OtpCodeSent::class]);
 
-        $sender = new class implements OtpChannelSender {
+        $sender = new class () implements OtpChannelSender {
             public int $sent = 0;
 
             public function send(OtpDispatch $dispatch): void
@@ -384,7 +384,7 @@ final class FirstFactorOtpBrokerTest extends TestCase
 
     public function test_request_without_test_code_calls_sender(): void
     {
-        $sender = new class implements OtpChannelSender {
+        $sender = new class () implements OtpChannelSender {
             public int $sent = 0;
 
             public function send(OtpDispatch $dispatch): void
@@ -405,7 +405,7 @@ final class FirstFactorOtpBrokerTest extends TestCase
         config()->set('sp-jwt-auth.first_factor_otp.test_mode', true);
         config()->set('sp-jwt-auth.first_factor_otp.test_code', '424242');
 
-        $sender = new class implements OtpChannelSender {
+        $sender = new class () implements OtpChannelSender {
             public int $sent = 0;
 
             public function send(OtpDispatch $dispatch): void

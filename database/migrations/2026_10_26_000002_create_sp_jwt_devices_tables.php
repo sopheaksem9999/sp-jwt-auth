@@ -9,7 +9,7 @@ use Sopheak\JwtAuth\Support\UserIdColumn;
 
 // Always created (like the first-factor OTP tables) and left empty unless
 // sp-jwt-auth.devices.enabled is true.
-return new class extends Migration {
+return new class () extends Migration {
     public function up(): void
     {
         Schema::create('sp_jwt_devices', function (Blueprint $table): void {
