@@ -2,7 +2,7 @@
 
 All notable changes to `sopheak/sp-jwt-auth` will be documented in this file.
 
-## [Unreleased]
+## [1.2.1] - 2026-12-04
 
 ### Changed
 - Dev tooling uses Pun 0.4.7 for PSR-12 formatting and linting in place of PHP-CS-Fixer. The quality gate also runs Rector, PHPStan, and PHPUnit on PHP 8.3 through 8.5.
