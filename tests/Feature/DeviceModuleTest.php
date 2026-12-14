@@ -290,10 +290,10 @@ final class DeviceModuleTest extends TestCase
         $this->service()->revoke($revoked->device->public_id);
         $revoked->device->fresh()->forceFill(['revoked_at' => now()->subDays(200)])->save();
 
-        $this->artisan('sp-jwt-auth:prune-devices', ['--dry-run' => true])->expectsOutput('Would prune 6 devices.')->assertExitCode(0);
+        $this->artisan('sp-jwt:prune-devices', ['--dry-run' => true])->expectsOutput('Would prune 6 devices.')->assertExitCode(0);
         self::assertSame(7, Device::query()->count());
 
-        $this->artisan('sp-jwt-auth:prune-devices', ['--chunk' => 2])->expectsOutput('Pruned 6 devices.')->assertExitCode(0);
+        $this->artisan('sp-jwt:prune-devices', ['--chunk' => 2])->expectsOutput('Pruned 6 devices.')->assertExitCode(0);
 
         self::assertSame([$active->device->id], Device::query()->pluck('id')->all());
         self::assertSame(1, JwtAccessToken::query()->where('user_type', Device::class)->count());

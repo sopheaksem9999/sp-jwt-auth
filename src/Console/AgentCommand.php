@@ -9,7 +9,7 @@ use JsonException;
 
 final class AgentCommand extends Command
 {
-    protected $signature = 'sp-jwt-auth:agent
+    protected $signature = 'sp-jwt:agent
         {--force : Overwrite existing agent files}
         {--skill : Install agent skill only}
         {--rules : Install agent rules/guidelines only}
@@ -18,12 +18,12 @@ final class AgentCommand extends Command
 
     protected $description = 'Set up AI agent skills, rules, and MCP configuration on demand';
 
-    protected $aliases = ['sp-jwt-auth:agent-init'];
+    protected $aliases = ['sp-jwt:agent-init', 'sp-jwt-auth:agent', 'sp-jwt-auth:agent-init'];
 
     private const array MCP_SERVER_ENTRY = [
         'type' => 'stdio',
         'command' => 'php',
-        'args' => ['artisan', 'sp-jwt-auth:mcp'],
+        'args' => ['artisan', 'sp-jwt:mcp'],
     ];
 
     public function handle(): int
@@ -55,7 +55,7 @@ final class AgentCommand extends Command
 
         $this->newLine();
         $this->info('Running setup validation...');
-        $this->call('sp-jwt-auth:validate');
+        $this->call('sp-jwt:validate');
         $this->newLine();
 
         $this->line('Agent setup complete.');

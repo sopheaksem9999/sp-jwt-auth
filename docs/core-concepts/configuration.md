@@ -52,5 +52,5 @@ Optional module sections:
 
 Each optional module can be enabled independently. Core JWT does not require their dependencies, migrations, or runtime paths for normal first-party auth.
 
-> **Informational flags.** `mfa.enabled`, `mfa.otp.enabled`, `email_verification.enabled`, `password_reset.enabled`, `api_keys.enabled` and `external_identities.enabled` are reported by `sp-jwt-auth:mcp` / `sp-jwt-auth:validate` but do not switch the services off; the services are available whenever their tables exist. Route-based modules (`first_factor_otp`, `token_endpoints`, `oauth_server`) are gated by their `enabled` flag.
+> **Informational flags.** `mfa.enabled`, `mfa.otp.enabled`, `email_verification.enabled`, `password_reset.enabled`, `api_keys.enabled` and `external_identities.enabled` are reported by `sp-jwt:mcp` / `sp-jwt:validate` but do not switch the services off; the services are available whenever their tables exist. Route-based modules (`first_factor_otp`, `token_endpoints`, `oauth_server`) are gated by their `enabled` flag.
 > `api_keys.max_ttl_days` caps key lifetime, and keys without an expiry get `default_ttl_days` (or `max_ttl_days` unless `allow_never_expires` is true). `allowed_ips` accepts single IPs and CIDR ranges (IPv4/IPv6); an empty list or an unknown request IP rejects the key.

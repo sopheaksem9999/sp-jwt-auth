@@ -13,7 +13,7 @@ Check these in order:
 
 1. Is the `api` guard configured to use `sp-jwt` in `config/auth.php`?
 2. Is `SP_JWT_ACTIVE_KID` set to a key id that exists in config?
-3. Does the signing key exist and match the algorithm? Run `php artisan sp-jwt-auth:keys --generate --kid=test` if needed.
+3. Does the signing key exist and match the algorithm? Run `php artisan sp-jwt:keys --generate --kid=test` if needed.
 4. Is the token expired? Default access TTL is 15 minutes.
 5. Is the `jti` row still active in `sp_jwt_access_tokens`? Revoked rows return 401.
 
@@ -32,7 +32,7 @@ Check these in order:
 Run the install command to register the service provider:
 
 ```bash
-php artisan sp-jwt-auth:install
+php artisan sp-jwt:install
 ```
 
 The provider registers the `sp-jwt` guard driver in `boot()`. Verify it is loaded:
@@ -45,7 +45,7 @@ php artisan route:middleware | grep sp.jwt
 
 - Confirm signing keys exist in config under `keys.items`.
 - Only keys in `active` or `previous` state are included.
-- Run `php artisan sp-jwt-auth:jwks --debug` to inspect.
+- Run `php artisan sp-jwt:jwks --debug` to inspect.
 
 ## OAuth Server Routes Not Registered
 

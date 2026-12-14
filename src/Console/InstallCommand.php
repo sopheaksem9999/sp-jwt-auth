@@ -8,7 +8,10 @@ use Illuminate\Console\Command;
 
 final class InstallCommand extends Command
 {
-    protected $signature = 'sp-jwt-auth:install {--keys : Generate local key files after publishing config and migrations}';
+    protected $signature = 'sp-jwt:install {--keys : Generate local key files after publishing config and migrations}';
+
+    /** Deprecated alias kept for backward compatibility. */
+    protected $aliases = ['sp-jwt-auth:install'];
 
     protected $description = 'Publish sp-jwt-auth configuration and migrations.';
 
@@ -18,7 +21,7 @@ final class InstallCommand extends Command
         $this->call('vendor:publish', ['--tag' => 'sp-jwt-auth-migrations']);
 
         if ($this->option('keys')) {
-            $this->call('sp-jwt-auth:keys', ['--generate' => true]);
+            $this->call('sp-jwt:keys', ['--generate' => true]);
         }
 
         return self::SUCCESS;

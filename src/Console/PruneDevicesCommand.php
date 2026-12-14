@@ -13,7 +13,10 @@ use Sopheak\JwtAuth\Support\DeviceConfig;
 
 final class PruneDevicesCommand extends Command
 {
-    protected $signature = 'sp-jwt-auth:prune-devices {--inactive-days=} {--chunk=1000} {--dry-run}';
+    protected $signature = 'sp-jwt:prune-devices {--inactive-days=} {--chunk=1000} {--dry-run}';
+
+    /** Deprecated alias kept for backward compatibility. */
+    protected $aliases = ['sp-jwt-auth:prune-devices'];
 
     protected $description = 'Delete devices (and their own tokens) that are inactive or were revoked outside the retention window.';
 

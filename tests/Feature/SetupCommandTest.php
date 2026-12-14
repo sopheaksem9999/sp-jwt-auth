@@ -37,7 +37,7 @@ final class SetupCommandTest extends TestCase
 
     public function test_validate_command_passes_for_configured_client_app(): void
     {
-        $this->artisan('sp-jwt-auth:validate')
+        $this->artisan('sp-jwt:validate')
             ->expectsOutputToContain('sp-jwt-auth setup looks valid.')
             ->assertExitCode(0);
     }
@@ -46,7 +46,7 @@ final class SetupCommandTest extends TestCase
     {
         config()->set('auth.guards.api.driver', 'token');
 
-        $this->artisan('sp-jwt-auth:validate')
+        $this->artisan('sp-jwt:validate')
             ->expectsOutputToContain('auth.guards.api.driver must be [sp-jwt]')
             ->assertExitCode(1);
     }
@@ -57,21 +57,21 @@ final class SetupCommandTest extends TestCase
             'state' => 'active',
         ]);
 
-        $this->artisan('sp-jwt-auth:validate')
+        $this->artisan('sp-jwt:validate')
             ->expectsOutputToContain('sp-jwt-auth.keys.items.test-active must contain signing key material.')
             ->assertExitCode(1);
     }
 
     public function test_setup_command_is_registered(): void
     {
-        $this->artisan('sp-jwt-auth:setup', ['--skip-auth-guard' => true])
-            ->expectsOutputToContain('Run php artisan sp-jwt-auth:validate')
+        $this->artisan('sp-jwt:setup', ['--skip-auth-guard' => true])
+            ->expectsOutputToContain('Run php artisan sp-jwt:validate')
             ->assertExitCode(0);
     }
 
     public function test_setup_command_publishes_config_and_migrations_by_default(): void
     {
-        $this->artisan('sp-jwt-auth:setup', ['--skip-auth-guard' => true])
+        $this->artisan('sp-jwt:setup', ['--skip-auth-guard' => true])
             ->assertExitCode(0);
 
         $this->assertFileExists(config_path('sp-jwt-auth.php'));
@@ -80,7 +80,7 @@ final class SetupCommandTest extends TestCase
 
     public function test_setup_command_with_skip_migrations_does_not_publish_migrations(): void
     {
-        $this->artisan('sp-jwt-auth:setup', [
+        $this->artisan('sp-jwt:setup', [
             '--skip-auth-guard' => true,
             '--skip-migrations' => true,
         ])->assertExitCode(0);
@@ -92,7 +92,7 @@ final class SetupCommandTest extends TestCase
     public function test_validate_command_json_output_reports_valid_setup(): void
     {
         $output = new BufferedOutput();
-        $exitCode = $this->app->make(Kernel::class)->call('sp-jwt-auth:validate', ['--json' => true], $output);
+        $exitCode = $this->app->make(Kernel::class)->call('sp-jwt:validate', ['--json' => true], $output);
 
         $report = json_decode($output->fetch(), true, 512, JSON_THROW_ON_ERROR);
 
@@ -107,7 +107,7 @@ final class SetupCommandTest extends TestCase
         config()->set('auth.guards.api.driver', 'token');
 
         $output = new BufferedOutput();
-        $exitCode = $this->app->make(Kernel::class)->call('sp-jwt-auth:validate', ['--json' => true], $output);
+        $exitCode = $this->app->make(Kernel::class)->call('sp-jwt:validate', ['--json' => true], $output);
 
         $report = json_decode($output->fetch(), true, 512, JSON_THROW_ON_ERROR);
 

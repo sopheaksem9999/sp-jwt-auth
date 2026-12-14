@@ -18,10 +18,10 @@ Target audience: an AI agent (Laravel Boot, Claude Code, opencode, etc.) install
 2. **Publish + configure**
 
    ```bash
-   php artisan sp-jwt-auth:setup --keys
+   php artisan sp-jwt:setup --keys
    ```
 
-   This publishes `config/sp-jwt-auth.php` and the package migrations, adds the `sp-jwt` API guard to `config/auth.php` (idempotent, safe to run again), generates local PEM signing keys via `sp-jwt-auth:keys --generate --pem`, and ensures `SP_JWT_REFRESH_HASH_KEY` exists in `.env`.
+   This publishes `config/sp-jwt-auth.php` and the package migrations, adds the `sp-jwt` API guard to `config/auth.php` (idempotent, safe to run again), generates local PEM signing keys via `sp-jwt:keys --generate --pem`, and ensures `SP_JWT_REFRESH_HASH_KEY` exists in `.env`.
 
    Flags:
    - `--force` — overwrite published files and regenerate keys (use only on fresh apps).
@@ -31,7 +31,7 @@ Target audience: an AI agent (Laravel Boot, Claude Code, opencode, etc.) install
    Alternative minimal publish (no guard patching, no keys):
 
    ```bash
-   php artisan sp-jwt-auth:install --keys
+   php artisan sp-jwt:install --keys
    ```
 
 3. **Migrate**
@@ -45,7 +45,7 @@ Target audience: an AI agent (Laravel Boot, Claude Code, opencode, etc.) install
 4. **Verify**
 
    ```bash
-   php artisan sp-jwt-auth:validate --json
+   php artisan sp-jwt:validate --json
    ```
 
    Exit code 0 + `{"status":"ok"}` means the client is ready. Exit code 1 prints a JSON `errors` list; run with `--fix` to attempt safe repairs (publish missing scaffolding, patch `config/auth.php`).

@@ -9,18 +9,18 @@ description: "Issue your first JWT token pair and protect an API route."
 
 ```bash
 composer require sopheak/sp-jwt-auth
-php artisan sp-jwt-auth:setup --keys
+php artisan sp-jwt:setup --keys
 php artisan migrate
-php artisan sp-jwt-auth:validate
+php artisan sp-jwt:validate
 ```
 
 ## 2. Generate or Rotate Keys
 
 ```bash
-php artisan sp-jwt-auth:keys --generate --kid=2026-06-primary --pem
+php artisan sp-jwt:keys --generate --kid=2026-06-primary --pem
 ```
 
-Use this when you skipped `sp-jwt-auth:setup --keys` or when you need to rotate to a named key id. The command updates `.env` by default and creates `SP_JWT_REFRESH_HASH_KEY` when it is missing. The default published config reads generated key paths from `.env`:
+Use this when you skipped `sp-jwt:setup --keys` or when you need to rotate to a named key id. The command updates `.env` by default and creates `SP_JWT_REFRESH_HASH_KEY` when it is missing. The default published config reads generated key paths from `.env`:
 
 ```env
 SP_JWT_ACTIVE_KID=2026-06-primary

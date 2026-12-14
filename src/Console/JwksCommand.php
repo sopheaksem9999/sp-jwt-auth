@@ -10,7 +10,10 @@ use Sopheak\JwtAuth\Signing\SigningKeyRepository;
 
 final class JwksCommand extends Command
 {
-    protected $signature = 'sp-jwt-auth:jwks {--output=} {--pretty} {--active-only}';
+    protected $signature = 'sp-jwt:jwks {--output=} {--pretty} {--active-only}';
+
+    /** Deprecated alias kept for backward compatibility. */
+    protected $aliases = ['sp-jwt-auth:jwks'];
 
     protected $description = 'Print or write the sp-jwt-auth public JWKS document.';
 

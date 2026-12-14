@@ -2,6 +2,11 @@
 
 All notable changes to `sopheak/sp-jwt-auth` will be documented in this file.
 
+## [Unreleased]
+
+### Changed
+- Artisan commands now use the `sp-jwt:` prefix (`sp-jwt:setup`, `sp-jwt:install`, `sp-jwt:validate`, `sp-jwt:keys`, `sp-jwt:jwks`, `sp-jwt:prune`, `sp-jwt:prune-devices`, `sp-jwt:mcp`, `sp-jwt:boost`, `sp-jwt:agent`), matching the Go and Rust ports. The old `sp-jwt-auth:<name>` names, including `sp-jwt-auth:agent-init`, stay registered as deprecated aliases with the same behaviour, output and exit codes, so nothing breaks. The MCP entry written to `.mcp.json` and the generated agent text now use the new names; existing `.mcp.json` entries that run `sp-jwt-auth:mcp` keep working.
+
 ## [1.2.1] - 2026-12-04
 
 ### Changed

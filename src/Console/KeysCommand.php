@@ -10,7 +10,7 @@ use Sopheak\JwtAuth\Support\JwtKeyEnvironment;
 
 final class KeysCommand extends Command
 {
-    protected $signature = 'sp-jwt-auth:keys
+    protected $signature = 'sp-jwt:keys
         {--generate : Generate a new signing key pair}
         {--rotate : Generate a new key and retire the current active one}
         {--retire : Mark a key as retired (tokens remain valid until expiry)}
@@ -23,6 +23,9 @@ final class KeysCommand extends Command
         {--pem : Use .pem extension instead of .key}
         {--write-env : Deprecated; .env is updated by default after generating key files}
         {--no-write-env : Do not update .env after generating key files}';
+
+    /** Deprecated alias kept for backward compatibility. */
+    protected $aliases = ['sp-jwt-auth:keys'];
 
     protected $description = 'Generate or describe JWT signing key lifecycle changes.';
 

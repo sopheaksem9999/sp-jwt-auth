@@ -10,7 +10,10 @@ use Sopheak\JwtAuth\Support\StdioTransport;
 
 final class McpCommand extends Command
 {
-    protected $signature = 'sp-jwt-auth:mcp';
+    protected $signature = 'sp-jwt:mcp';
+
+    /** Deprecated alias kept for backward compatibility. */
+    protected $aliases = ['sp-jwt-auth:mcp'];
 
     protected $description = 'Run the sp-jwt-auth Model Context Protocol (stdio) server.';
 

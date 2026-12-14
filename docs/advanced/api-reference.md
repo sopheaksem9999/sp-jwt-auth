@@ -88,14 +88,16 @@ description: "Key classes, contracts, DTOs, middleware, and events in sopheak/sp
 
 ## Artisan Commands
 
+Commands use the `sp-jwt:` prefix, shared with the Go and Rust ports. The previous `sp-jwt-auth:<name>` names (`sp-jwt-auth:setup`, `sp-jwt-auth:install`, `sp-jwt-auth:validate`, `sp-jwt-auth:keys`, `sp-jwt-auth:jwks`, `sp-jwt-auth:prune`, `sp-jwt-auth:prune-devices`, `sp-jwt-auth:mcp`, `sp-jwt-auth:boost`, `sp-jwt-auth:agent`, `sp-jwt-auth:agent-init`) remain registered as **deprecated aliases** with identical behaviour, so existing scripts, cron entries and `.mcp.json` files keep working. Prefer `sp-jwt:*` in new code.
+
 | Command | Description |
 |---|---|
-| `sp-jwt-auth:install` | Publish config, migrations, and optionally generate keys |
-| `sp-jwt-auth:setup` | Publish client scaffolding, patch the API guard when safe, and optionally generate keys |
-| `sp-jwt-auth:validate` | Validate client app guard, provider, key, hash key, and JWKS setup |
-| `sp-jwt-auth:keys` | Generate, rotate, retire, or revoke signing keys |
-| `sp-jwt-auth:jwks` | Print or export JWKS public key payload |
-| `sp-jwt-auth:prune` | Delete expired or revoked token rows |
+| `sp-jwt:install` | Publish config, migrations, and optionally generate keys |
+| `sp-jwt:setup` | Publish client scaffolding, patch the API guard when safe, and optionally generate keys |
+| `sp-jwt:validate` | Validate client app guard, provider, key, hash key, and JWKS setup |
+| `sp-jwt:keys` | Generate, rotate, retire, or revoke signing keys |
+| `sp-jwt:jwks` | Print or export JWKS public key payload |
+| `sp-jwt:prune` | Delete expired or revoked token rows |
 
 ## Traits
 

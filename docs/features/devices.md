@@ -52,12 +52,12 @@ Events: `DeviceRegistered`, `DeviceUpgradedToUser`, `DeviceRevoked` (never conta
 
 ## Attestation (optional)
 
-Bind your own `Sopheak\JwtAuth\Contracts\AttestationVerifier` (Apple App Attest, Google Play Integrity). Without one, attestation data is ignored and `attested_at` stays `null`. With `SP_JWT_DEVICES_ATTESTATION_REQUIRED=true` and no verifier bound, registration **fails closed**, and `sp-jwt-auth:validate` reports it. A browser-held `web` credential is only as safe as wherever the browser keeps it.
+Bind your own `Sopheak\JwtAuth\Contracts\AttestationVerifier` (Apple App Attest, Google Play Integrity). Without one, attestation data is ignored and `attested_at` stays `null`. With `SP_JWT_DEVICES_ATTESTATION_REQUIRED=true` and no verifier bound, registration **fails closed**, and `sp-jwt:validate` reports it. A browser-held `web` credential is only as safe as wherever the browser keeps it.
 
 ## Maintenance
 
 ```bash
-php artisan sp-jwt-auth:prune-devices --inactive-days=180 --chunk=1000 --dry-run
+php artisan sp-jwt:prune-devices --inactive-days=180 --chunk=1000 --dry-run
 ```
 
 Deletes devices that were last seen (or, if never seen, created) before the cutoff, plus revoked devices older than the cutoff, together with their own tokens. User tokens issued on those devices are untouched.

@@ -71,10 +71,12 @@ Install, configure the API guard, and run migrations:
 
 ```bash
 composer require sopheak/sp-jwt-auth
-php artisan sp-jwt-auth:install --keys
+php artisan sp-jwt:install --keys
 php artisan migrate
-php artisan sp-jwt-auth:validate
+php artisan sp-jwt:validate
 ```
+
+Artisan commands use the `sp-jwt:` prefix. The older `sp-jwt-auth:` names still work as deprecated aliases.
 
 The setup command publishes config, generates local signing keys, and configures the Laravel `api` guard. If your `config/auth.php` is custom, add it manually:
 

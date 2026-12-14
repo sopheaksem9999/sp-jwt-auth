@@ -9,14 +9,17 @@ use JsonException;
 
 final class BoostCommand extends Command
 {
-    protected $signature = 'sp-jwt-auth:boost';
+    protected $signature = 'sp-jwt:boost';
+
+    /** Deprecated alias kept for backward compatibility. */
+    protected $aliases = ['sp-jwt-auth:boost'];
 
     protected $description = 'Merge the sp-jwt-auth MCP server into .mcp.json and validate the setup';
 
     private const array MCP_SERVER_ENTRY = [
         'type' => 'stdio',
         'command' => 'php',
-        'args' => ['artisan', 'sp-jwt-auth:mcp'],
+        'args' => ['artisan', 'sp-jwt:mcp'],
     ];
 
     public function handle(): int
@@ -33,12 +36,12 @@ final class BoostCommand extends Command
 
         $this->info('Running setup validation...');
         $this->newLine();
-        $this->call('sp-jwt-auth:validate');
+        $this->call('sp-jwt:validate');
         $this->newLine();
 
         $this->line('Next steps:');
-        $this->line('  • Run `php artisan sp-jwt-auth:agent` to install the agent skill and rules.');
-        $this->line('  • If you use Laravel Boost, re-run `php artisan sp-jwt-auth:boost` if Boost regenerates .mcp.json.');
+        $this->line('  • Run `php artisan sp-jwt:agent` to install the agent skill and rules.');
+        $this->line('  • If you use Laravel Boost, re-run `php artisan sp-jwt:boost` if Boost regenerates .mcp.json.');
 
         return self::SUCCESS;
     }

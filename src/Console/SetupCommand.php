@@ -10,11 +10,14 @@ use Sopheak\JwtAuth\Support\EnvFile;
 
 final class SetupCommand extends Command
 {
-    protected $signature = 'sp-jwt-auth:setup
+    protected $signature = 'sp-jwt:setup
         {--keys : Generate local PEM key files after publishing config and migrations}
         {--force : Overwrite published files and generated key files}
         {--skip-migrations : Do not publish database migrations}
         {--skip-auth-guard : Do not attempt to add the sp-jwt API guard to config/auth.php}';
+
+    /** Deprecated alias kept for backward compatibility. */
+    protected $aliases = ['sp-jwt-auth:setup'];
 
     protected $description = 'Publish sp-jwt-auth client scaffolding and optionally configure the Laravel API guard.';
 
@@ -38,7 +41,7 @@ final class SetupCommand extends Command
         }
 
         if ($this->option('keys')) {
-            $this->call('sp-jwt-auth:keys', [
+            $this->call('sp-jwt:keys', [
                 '--generate' => true,
                 '--pem' => true,
                 '--force' => (bool) $this->option('force'),
@@ -47,7 +50,7 @@ final class SetupCommand extends Command
 
         $this->ensureRefreshHashKey();
 
-        $this->line('Run php artisan sp-jwt-auth:validate after reviewing config/sp-jwt-auth.php.');
+        $this->line('Run php artisan sp-jwt:validate after reviewing config/sp-jwt-auth.php.');
 
         return self::SUCCESS;
     }

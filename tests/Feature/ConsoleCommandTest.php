@@ -10,13 +10,13 @@ final class ConsoleCommandTest extends TestCase
 {
     public function test_install_command_executes_successfully(): void
     {
-        $this->artisan('sp-jwt-auth:install')
+        $this->artisan('sp-jwt:install')
             ->assertExitCode(0);
     }
 
     public function test_keys_command_fails_without_action_option(): void
     {
-        $this->artisan('sp-jwt-auth:keys')
+        $this->artisan('sp-jwt:keys')
             ->expectsOutputToContain('Choose --generate, --rotate, --retire, or --revoke.')
             ->assertExitCode(1);
     }
@@ -26,7 +26,7 @@ final class ConsoleCommandTest extends TestCase
         $relPath = 'storage/framework/testing/test_keys_' . uniqid();
         $targetDir = base_path($relPath);
 
-        $this->artisan('sp-jwt-auth:keys', [
+        $this->artisan('sp-jwt:keys', [
             '--generate' => true,
             '--kid' => 'test-key-1',
             '--path' => $relPath,
@@ -50,7 +50,7 @@ final class ConsoleCommandTest extends TestCase
         mkdir($targetDir, 0755, true);
         file_put_contents($targetDir . '/jwt-private-existing.key', 'dummy');
 
-        $this->artisan('sp-jwt-auth:keys', [
+        $this->artisan('sp-jwt:keys', [
             '--generate' => true,
             '--kid' => 'existing',
             '--path' => $relPath,
@@ -64,22 +64,22 @@ final class ConsoleCommandTest extends TestCase
 
     public function test_keys_command_retire_and_revoke_options(): void
     {
-        $this->artisan('sp-jwt-auth:keys', ['--retire' => true, '--kid' => 'k1'])
+        $this->artisan('sp-jwt:keys', ['--retire' => true, '--kid' => 'k1'])
             ->expectsOutputToContain('Remove [k1] from active keys')
             ->assertExitCode(0);
 
-        $this->artisan('sp-jwt-auth:keys', ['--revoke' => true, '--kid' => 'k2'])
+        $this->artisan('sp-jwt:keys', ['--revoke' => true, '--kid' => 'k2'])
             ->expectsOutputToContain('Add [k2] to SP_JWT_COMPROMISED_KIDS')
             ->assertExitCode(0);
 
-        $this->artisan('sp-jwt-auth:keys', ['--revoke' => true, '--compromised' => true, '--kid' => 'k3'])
+        $this->artisan('sp-jwt:keys', ['--revoke' => true, '--compromised' => true, '--kid' => 'k3'])
             ->expectsOutputToContain('Add [k3] to SP_JWT_COMPROMISED_KIDS')
             ->assertExitCode(0);
     }
 
     public function test_jwks_command_outputs_json(): void
     {
-        $this->artisan('sp-jwt-auth:jwks')
+        $this->artisan('sp-jwt:jwks')
             ->assertExitCode(0);
     }
 
@@ -87,7 +87,7 @@ final class ConsoleCommandTest extends TestCase
     {
         $tmpFile = sys_get_temp_dir() . '/jwks_test_' . uniqid() . '.json';
 
-        $this->artisan('sp-jwt-auth:jwks', [
+        $this->artisan('sp-jwt:jwks', [
             '--output' => $tmpFile,
             '--pretty' => true,
             '--active-only' => true,
@@ -105,7 +105,7 @@ final class ConsoleCommandTest extends TestCase
     {
         config()->set('sp-jwt-auth.keys.active_kid', '');
 
-        $this->artisan('sp-jwt-auth:validate')
+        $this->artisan('sp-jwt:validate')
             ->expectsOutputToContain('sp-jwt-auth.keys.active_kid must be configured.')
             ->assertExitCode(1);
     }
@@ -114,7 +114,7 @@ final class ConsoleCommandTest extends TestCase
     {
         config()->set('sp-jwt-auth.hash_keys.active_id', '');
 
-        $this->artisan('sp-jwt-auth:validate')
+        $this->artisan('sp-jwt:validate')
             ->expectsOutputToContain('sp-jwt-auth.hash_keys.active_id must be configured.')
             ->assertExitCode(1);
     }
@@ -123,7 +123,7 @@ final class ConsoleCommandTest extends TestCase
     {
         config()->set('sp-jwt-auth.hash_keys.items.test-hash.key', '');
 
-        $this->artisan('sp-jwt-auth:validate')
+        $this->artisan('sp-jwt:validate')
             ->expectsOutputToContain('sp-jwt-auth.hash_keys.items.test-hash.key must be a non-empty secret.')
             ->assertExitCode(1);
     }

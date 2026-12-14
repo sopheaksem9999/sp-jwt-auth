@@ -9,9 +9,9 @@ Install the public package from Packagist:
 
 ```bash
 composer require sopheak/sp-jwt-auth
-php artisan sp-jwt-auth:setup --keys
+php artisan sp-jwt:setup --keys
 php artisan migrate
-php artisan sp-jwt-auth:validate
+php artisan sp-jwt:validate
 ```
 
 Package links:
@@ -29,14 +29,14 @@ composer require sopheak/sp-jwt-auth:^0.1
 ## Generate Signing Keys
 
 ```bash
-php artisan sp-jwt-auth:keys --generate --kid=2026-06-primary --pem
+php artisan sp-jwt:keys --generate --kid=2026-06-primary --pem
 ```
 
 This creates `storage/jwt-private-2026-06-primary.pem` and `storage/jwt-public-2026-06-primary.pem`, then writes `SP_JWT_ACTIVE_KID`, `SP_JWT_PRIVATE_KEY_PATH`, and `SP_JWT_PUBLIC_KEY_PATH` to `.env`. It also creates `SP_JWT_REFRESH_HASH_KEY` when the key is missing, without overwriting an existing refresh hash secret.
 
 ## Configure the API Guard
 
-`sp-jwt-auth:setup` attempts to add this automatically. If your auth config is custom, add it manually. Keep the normal `web` guard for Blade, Livewire, Inertia, and session pages. Use `sp-jwt` for API routes.
+`sp-jwt:setup` attempts to add this automatically. If your auth config is custom, add it manually. Keep the normal `web` guard for Blade, Livewire, Inertia, and session pages. Use `sp-jwt` for API routes.
 
 ```php
 'guards' => [

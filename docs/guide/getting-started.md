@@ -9,7 +9,7 @@ Install the package, publish config/migrations, generate keys, and configure Lar
 
 ```bash
 composer require sopheak/sp-jwt-auth
-php artisan sp-jwt-auth:install --keys
+php artisan sp-jwt:install --keys
 php artisan migrate
 ```
 

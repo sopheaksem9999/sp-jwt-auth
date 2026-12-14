@@ -10,9 +10,12 @@ use Sopheak\JwtAuth\Support\SetupValidator;
 
 final class ValidateCommand extends Command
 {
-    protected $signature = 'sp-jwt-auth:validate
+    protected $signature = 'sp-jwt:validate
         {--fix : Publish missing scaffolding and attempt safe config/auth.php fixes}
         {--json : Output a machine-readable JSON report}';
+
+    /** Deprecated alias kept for backward compatibility. */
+    protected $aliases = ['sp-jwt-auth:validate'];
 
     protected $description = 'Validate client application setup for sp-jwt-auth.';
 
@@ -42,7 +45,7 @@ final class ValidateCommand extends Command
 
         if ($report['errors'] !== []) {
             $this->newLine();
-            $this->line('Run php artisan sp-jwt-auth:setup --keys, then configure keys.items and SP_JWT_REFRESH_HASH_KEY.');
+            $this->line('Run php artisan sp-jwt:setup --keys, then configure keys.items and SP_JWT_REFRESH_HASH_KEY.');
 
             return self::FAILURE;
         }

@@ -10,7 +10,7 @@ Access JWTs are signed with package-configured signing keys. The package support
 ## Generate Keys
 
 ```bash
-php artisan sp-jwt-auth:keys --generate --kid=2026-06-primary
+php artisan sp-jwt:keys --generate --kid=2026-06-primary
 ```
 
 This writes the generated key paths and active key id to `.env` by default. It also creates `SP_JWT_REFRESH_HASH_KEY` when the app does not have one yet.
@@ -35,7 +35,7 @@ The active key signs new JWTs. Previous keys (state `previous`, or listed in `SP
 JWKS exposes public key material only.
 
 ```bash
-php artisan sp-jwt-auth:jwks --pretty
+php artisan sp-jwt:jwks --pretty
 ```
 
 When enabled, the package registers:

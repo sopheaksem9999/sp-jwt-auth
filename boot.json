@@ -7,7 +7,7 @@
     "setup": [
         {
             "name": "publish-and-configure",
-            "command": "php artisan sp-jwt-auth:setup --keys",
+            "command": "php artisan sp-jwt:setup --keys",
             "note": "Publishes config and migrations, adds the sp-jwt API guard to config/auth.php, generates local PEM signing keys, and ensures SP_JWT_REFRESH_HASH_KEY is set in .env."
         },
         {
@@ -17,7 +17,7 @@
         },
         {
             "name": "verify",
-            "command": "php artisan sp-jwt-auth:validate --json",
+            "command": "php artisan sp-jwt:validate --json",
             "note": "Exits 0 with {\"status\":\"ok\"} when the client app is correctly configured, or 1 with a JSON list of errors. Use --fix to attempt safe repairs."
         }
     ],

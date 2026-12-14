@@ -56,7 +56,7 @@ final class CommandTest extends TestCase
         $pair->accessTokenRecord->forceFill(['expires_at' => now()->subDays(40)])->save();
         $pair->refreshTokenRecord->forceFill(['expires_at' => now()->subDays(40)])->save();
 
-        $this->artisan('sp-jwt-auth:prune', ['--expired-days' => 30])
+        $this->artisan('sp-jwt:prune', ['--expired-days' => 30])
             ->assertExitCode(0);
 
         self::assertSame(0, JwtAccessToken::query()->count());
@@ -68,7 +68,7 @@ final class CommandTest extends TestCase
         $pair = app(JwtTokenService::class)->issueTokenPair($this->createUser(), TokenContext::make());
         $pair->accessTokenRecord->forceFill(['expires_at' => now()->subDays(40)])->save();
 
-        $this->artisan('sp-jwt-auth:prune', ['--expired-days' => 30])->assertExitCode(0);
+        $this->artisan('sp-jwt:prune', ['--expired-days' => 30])->assertExitCode(0);
 
         self::assertSame(1, JwtAccessToken::query()->count());
         self::assertSame(1, JwtRefreshToken::query()->count());
@@ -92,12 +92,12 @@ final class CommandTest extends TestCase
             ])->save();
         }
 
-        $this->artisan('sp-jwt-auth:prune', ['--dry-run' => true])
+        $this->artisan('sp-jwt:prune', ['--dry-run' => true])
             ->expectsOutput('Would prune 10 token records.')
             ->assertExitCode(0);
         self::assertSame(5, JwtAccessToken::query()->count());
 
-        $this->artisan('sp-jwt-auth:prune', ['--chunk' => 2])
+        $this->artisan('sp-jwt:prune', ['--chunk' => 2])
             ->expectsOutput('Pruned 10 token records.')
             ->assertExitCode(0);
         self::assertSame(0, JwtAccessToken::query()->count());

@@ -12,7 +12,10 @@ use Sopheak\JwtAuth\Models\JwtRefreshToken;
 
 final class PruneCommand extends Command
 {
-    protected $signature = 'sp-jwt-auth:prune {--expired-days=30} {--revoked-days=30} {--chunk=1000} {--dry-run}';
+    protected $signature = 'sp-jwt:prune {--expired-days=30} {--revoked-days=30} {--chunk=1000} {--dry-run}';
+
+    /** Deprecated alias kept for backward compatibility. */
+    protected $aliases = ['sp-jwt-auth:prune'];
 
     protected $description = 'Delete expired and revoked JWT token records outside the retention window.';
 

@@ -28,7 +28,7 @@
 
 Install Pun 0.4.7 using the instructions in [CONTRIBUTING.md](CONTRIBUTING.md) before running the quality gate.
 
-Package Artisan commands: `sp-jwt-auth:install --keys`, `sp-jwt-auth:setup --keys`, `sp-jwt-auth:keys`, `sp-jwt-auth:jwks`, `sp-jwt-auth:prune`, `sp-jwt-auth:validate [--fix] [--json]`, `sp-jwt-auth:boost`, `sp-jwt-auth:agent [--force|--skill|--rules|--mcp]`, `sp-jwt-auth:mcp`.
+Package Artisan commands (canonical `sp-jwt:` prefix, matching sp-jwt-go/sp-jwt-rust; the old `sp-jwt-auth:<name>` names stay registered as deprecated aliases, so never remove them without a major release): `sp-jwt:install --keys`, `sp-jwt:setup --keys`, `sp-jwt:keys`, `sp-jwt:jwks`, `sp-jwt:prune`, `sp-jwt:validate [--fix] [--json]`, `sp-jwt:boost`, `sp-jwt:agent [--force|--skill|--rules|--mcp]`, `sp-jwt:mcp`.
 
 ## Testing
 
@@ -60,12 +60,12 @@ These live in `.opencode/rules/` (local, gitignored — not shipped with the pac
 ## Client-side / Boot
 
 - `boot.json` — machine-readable install/setup/verify steps for Laravel Boot and other agents scaffolding client apps. No skill/agent assets are auto-added on install.
-- `guidelines/sp-jwt-auth.md` — agent guidelines; installs into client `.agents/rules/` via `sp-jwt-auth:agent`.
-- `skills/sp-jwt-auth/SKILL.md` — agentskills.io-format skill; installs into client `.agents/skills/` via `sp-jwt-auth:agent`.
+- `guidelines/sp-jwt-auth.md` — agent guidelines; installs into client `.agents/rules/` via `sp-jwt:agent`.
+- `skills/sp-jwt-auth/SKILL.md` — agentskills.io-format skill; installs into client `.agents/skills/` via `sp-jwt:agent`.
 - `docs/client-install.md` — step-by-step client installation guide for agents (publish, configure, migrate, validate, User model trait, optional modules).
-- `sp-jwt-auth:boost` — merges the MCP server into the client's `.mcp.json` and runs setup validation (Laravel Boost integration).
-- `sp-jwt-auth:agent` — on-demand install of the agent skill, rules, and MCP entry into the client (`.agents/skills/`, `.agents/rules/`, `.mcp.json`).
-- `sp-jwt-auth:mcp` — MCP stdio server (read-only `validate`, `jwks`, `config` tools; secrets never exposed).
+- `sp-jwt:boost` — merges the MCP server into the client's `.mcp.json` and runs setup validation (Laravel Boost integration).
+- `sp-jwt:agent` — on-demand install of the agent skill, rules, and MCP entry into the client (`.agents/skills/`, `.agents/rules/`, `.mcp.json`).
+- `sp-jwt:mcp` — MCP stdio server (read-only `validate`, `jwks`, `config` tools; secrets never exposed).
 - Optional `first_factor_otp` module — `FirstFactorOtpBroker` + `FirstFactorUserResolver` contract + `routes/otp.php` (config-gated).
 - Optional `token_endpoints` module — `routes/token.php` (`POST /auth/token/refresh`, `POST /auth/token/revoke`, config-gated).
 

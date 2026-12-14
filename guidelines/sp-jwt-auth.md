@@ -11,10 +11,10 @@ Guidelines for agents working with applications that use `sopheak/sp-jwt-auth`.
 ## Setup and verification
 
 - Install: `composer require sopheak/sp-jwt-auth:^0.1`.
-- Configure: `php artisan sp-jwt-auth:setup --keys` (publishes config + migrations, patches `config/auth.php`, generates keys, sets `SP_JWT_REFRESH_HASH_KEY`).
+- Configure: `php artisan sp-jwt:setup --keys` (publishes config + migrations, patches `config/auth.php`, generates keys, sets `SP_JWT_REFRESH_HASH_KEY`).
 - Migrate: `php artisan migrate`.
-- Verify: `php artisan sp-jwt-auth:validate --json` — exit 0 with `{"status":"ok"}` when configured; use `--fix` for safe repairs.
-- Wire AI tooling: `php artisan sp-jwt-auth:boost` (merges the MCP server into `.mcp.json` and validates setup), then `php artisan sp-jwt-auth:agent` (installs the agent skill into `.agents/skills/` and rules into `.agents/rules/`). Nothing is auto-added to the client on package install.
+- Verify: `php artisan sp-jwt:validate --json` — exit 0 with `{"status":"ok"}` when configured; use `--fix` for safe repairs.
+- Wire AI tooling: `php artisan sp-jwt:boost` (merges the MCP server into `.mcp.json` and validates setup), then `php artisan sp-jwt:agent` (installs the agent skill into `.agents/skills/` and rules into `.agents/rules/`). Nothing is auto-added to the client on package install.
 
 ## User model
 
@@ -31,4 +31,4 @@ For client applications (frontend / mobile) integrating with the Laravel API:
 - Never log, print, or commit tokens, secrets, or private keys.
 - Never use `APP_KEY` as a JWT signing key.
 - `SP_JWT_REFRESH_HASH_KEY` is a secret (64 hex chars); do not rotate it while refresh tokens are outstanding.
-- Do not expose private key material or hash keys via AI tools or responses — use `sp-jwt-auth:validate --json`, the `jwks` MCP tool, or the `config` MCP tool (redacted) instead.
+- Do not expose private key material or hash keys via AI tools or responses — use `sp-jwt:validate --json`, the `jwks` MCP tool, or the `config` MCP tool (redacted) instead.

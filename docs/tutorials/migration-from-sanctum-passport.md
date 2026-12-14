@@ -44,8 +44,8 @@ If you can force all clients to obtain new tokens:
 4. Run the package install and migrate:
 
 ```bash
-php artisan sp-jwt-auth:install
-php artisan sp-jwt-auth:keys --generate --pem
+php artisan sp-jwt:install
+php artisan sp-jwt:keys --generate --pem
 php artisan migrate
 ```
 
