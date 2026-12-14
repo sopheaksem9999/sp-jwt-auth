@@ -19,7 +19,7 @@ final class DefaultResolverBindingTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.first_factor_otp.user_model', User::class);
+        $app['config']->set('sp-jwt.first_factor_otp.user_model', User::class);
     }
 
     public function test_default_resolver_is_bound_when_user_model_configured(): void
@@ -29,8 +29,8 @@ final class DefaultResolverBindingTest extends TestCase
 
     public function test_verify_creates_user_without_consumer_resolver_code(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_mode', true);
-        config()->set('sp-jwt-auth.first_factor_otp.test_code', '424242');
+        config()->set('sp-jwt.first_factor_otp.test_mode', true);
+        config()->set('sp-jwt.first_factor_otp.test_code', '424242');
 
         $broker = $this->app->make(FirstFactorOtpBroker::class);
         $dispatch = $broker->request(OtpDestination::email('new@example.com'), 'login');
@@ -44,8 +44,8 @@ final class DefaultResolverBindingTest extends TestCase
 
     public function test_verify_resolves_existing_user_without_consumer_resolver_code(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_mode', true);
-        config()->set('sp-jwt-auth.first_factor_otp.test_code', '424242');
+        config()->set('sp-jwt.first_factor_otp.test_mode', true);
+        config()->set('sp-jwt.first_factor_otp.test_code', '424242');
 
         $existing = $this->createUser(['email' => 'existing@example.com']);
 

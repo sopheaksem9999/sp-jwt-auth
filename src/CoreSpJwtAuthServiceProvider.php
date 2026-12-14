@@ -60,6 +60,7 @@ use Sopheak\JwtAuth\Services\PasswordResetBroker;
 use Sopheak\JwtAuth\Signing\ConfigSigningKeyRepository;
 use Sopheak\JwtAuth\Signing\JwksFormatter;
 use Sopheak\JwtAuth\Signing\SigningKeyRepository;
+use Sopheak\JwtAuth\Support\ConfigNamespace;
 use Sopheak\JwtAuth\Support\HookRegistry;
 
 final class CoreSpJwtAuthServiceProvider extends ServiceProvider
@@ -67,7 +68,7 @@ final class CoreSpJwtAuthServiceProvider extends ServiceProvider
     #[Override]
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__ . '/../config/sp-jwt-auth.php', 'sp-jwt-auth');
+        ConfigNamespace::merge($this->app, __DIR__ . '/../config/sp-jwt.php');
 
         $this->app->singleton(HookRegistry::class);
         $this->app->singleton(SigningKeyRepository::class, ConfigSigningKeyRepository::class);
@@ -96,19 +97,19 @@ final class CoreSpJwtAuthServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
 
         $this->publishes([
-            __DIR__ . '/../config/sp-jwt-auth.php' => config_path('sp-jwt-auth.php'),
-        ], 'sp-jwt-auth-config');
+            __DIR__ . '/../config/sp-jwt.php' => config_path('sp-jwt.php'),
+        ], ['sp-jwt-config', 'sp-jwt-auth-config']);
 
         $this->publishes([
             __DIR__ . '/../database/migrations' => database_path('migrations'),
-        ], 'sp-jwt-auth-migrations');
+        ], ['sp-jwt-migrations', 'sp-jwt-auth-migrations']);
 
-        if (config('sp-jwt-auth.first_factor_otp.user_model') !== null) {
+        if (config('sp-jwt.first_factor_otp.user_model') !== null) {
             $this->app->bind(FirstFactorUserResolver::class, DefaultFirstFactorUserResolver::class);
         }
 
         Auth::extend('sp-jwt', function (Application $app, string $name, array $config): JwtGuard {
-            $providerName = $config['provider'] ?? config('sp-jwt-auth.user_provider', 'users');
+            $providerName = $config['provider'] ?? config('sp-jwt.user_provider', 'users');
             /** @var AuthManager $auth */
             $auth = $app->make('auth');
             /** @var Request $request */
@@ -138,22 +139,22 @@ final class CoreSpJwtAuthServiceProvider extends ServiceProvider
         $router->aliasMiddleware('sp.oauth.any_scope', RequireAnyOAuthScope::class);
         $router->aliasMiddleware('sp.oauth.client', RequireOAuthClient::class);
 
-        if ((bool) config('sp-jwt-auth.keys.jwks_enabled', true)) {
+        if ((bool) config('sp-jwt.keys.jwks_enabled', true)) {
             Route::group([], __DIR__ . '/../routes/jwks.php');
         }
 
-        if ((bool) config('sp-jwt-auth.oauth_server.enabled', false)) {
+        if ((bool) config('sp-jwt.oauth_server.enabled', false)) {
             Route::group([], __DIR__ . '/../routes/oauth.php');
         }
 
         $this->registerFirstFactorOtpRoutes();
         $this->registerDeviceModule($router);
 
-        if ((bool) config('sp-jwt-auth.token_endpoints.enabled', false)) {
+        if ((bool) config('sp-jwt.token_endpoints.enabled', false)) {
             Route::group([], __DIR__ . '/../routes/token.php');
         }
 
-        if ((bool) config('sp-jwt-auth.session_routes.enabled', false)) {
+        if ((bool) config('sp-jwt.session_routes.enabled', false)) {
             Route::group([], __DIR__ . '/../routes/sessions.php');
         }
 
@@ -188,7 +189,7 @@ final class CoreSpJwtAuthServiceProvider extends ServiceProvider
 
     private function registerFirstFactorOtpRoutes(): void
     {
-        if (! (bool) config('sp-jwt-auth.first_factor_otp.enabled', false)) {
+        if (! (bool) config('sp-jwt.first_factor_otp.enabled', false)) {
             return;
         }
 

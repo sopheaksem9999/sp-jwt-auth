@@ -91,7 +91,7 @@ final class KeysCommand extends Command
             }
 
             $this->newLine();
-            $this->line('Add this to config/sp-jwt-auth.php under keys.items:');
+            $this->line('Add this to config/sp-jwt.php under keys.items:');
             $this->line(sprintf(
                 <<<'CONFIG'
     '%s' => [

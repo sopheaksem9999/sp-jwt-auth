@@ -88,7 +88,7 @@ final class BugReports20261026Test extends TestCase
         $defaulted = $service->createApiKey(new ApiKeyContext(ownerType: 'tenant', ownerId: '1', name: 'a'));
         self::assertNotNull($defaulted->apiKey->expires_at);
 
-        config()->set('sp-jwt-auth.api_keys.allow_never_expires', true);
+        config()->set('sp-jwt.api_keys.allow_never_expires', true);
         self::assertNull($service->createApiKey(new ApiKeyContext(ownerType: 'tenant', ownerId: '1', name: 'b'))->apiKey->expires_at);
 
         $this->expectException(InvalidArgumentException::class);
@@ -97,7 +97,7 @@ final class BugReports20261026Test extends TestCase
 
     public function test_compromised_key_does_not_break_jwks_and_is_rejected_for_verification(): void
     {
-        config()->set('sp-jwt-auth.keys.items.old', [
+        config()->set('sp-jwt.keys.items.old', [
             'state' => 'compromised',
             'private_key' => self::privateKey(),
             'public_key' => self::publicKey(),
@@ -115,11 +115,11 @@ final class BugReports20261026Test extends TestCase
     {
         $pair = $this->tokens()->issueTokenPair($this->createUser(), TokenContext::make());
 
-        config()->set('sp-jwt-auth.keys.previous_kids', ['test-active']);
+        config()->set('sp-jwt.keys.previous_kids', ['test-active']);
         app(SigningKeyRepository::class)->flush();
         self::assertSame($pair->accessTokenRecord->id, $this->tokens()->validateAccessToken($pair->accessToken)->id);
 
-        config()->set('sp-jwt-auth.keys.compromised_kids', ['test-active']);
+        config()->set('sp-jwt.keys.compromised_kids', ['test-active']);
         app(SigningKeyRepository::class)->flush();
         $this->expectException(AuthenticationException::class);
         $this->tokens()->validateAccessToken($pair->accessToken);
@@ -133,10 +133,10 @@ final class BugReports20261026Test extends TestCase
         try {
             JWT::$timestamp = $afterExpiry;
 
-            config()->set('sp-jwt-auth.clock_skew_seconds', 60);
+            config()->set('sp-jwt.clock_skew_seconds', 60);
             self::assertNotNull($this->tokens()->validateAccessToken($pair->accessToken));
 
-            config()->set('sp-jwt-auth.clock_skew_seconds', 0);
+            config()->set('sp-jwt.clock_skew_seconds', 0);
             $this->expectException(AuthenticationException::class);
             $this->tokens()->validateAccessToken($pair->accessToken);
         } finally {
@@ -163,7 +163,7 @@ final class BugReports20261026Test extends TestCase
 
     public function test_provider_tokens_are_encrypted_at_rest_and_legacy_plaintext_rows_still_read(): void
     {
-        config()->set('sp-jwt-auth.external_identities.store_provider_tokens', true);
+        config()->set('sp-jwt.external_identities.store_provider_tokens', true);
         $row = app(ExternalIdentityStore::class)->store(new ExternalIdentity(
             provider: 'github',
             providerUserId: 'gh-1',
@@ -177,7 +177,7 @@ final class BugReports20261026Test extends TestCase
         DB::table('sp_jwt_external_identities')->where('id', $row->id)->update(['provider_tokens' => json_encode(['access_token' => 'legacy'])]);
         self::assertSame(['access_token' => 'legacy'], ExternalIdentityModel::query()->find($row->id)->provider_tokens);
 
-        config()->set('sp-jwt-auth.external_identities.encrypt_provider_tokens', false);
+        config()->set('sp-jwt.external_identities.encrypt_provider_tokens', false);
         $plain = app(ExternalIdentityStore::class)->store(new ExternalIdentity(
             provider: 'github',
             providerUserId: 'gh-2',

@@ -23,7 +23,7 @@ final class RefreshCookie
 {
     public static function transport(): string
     {
-        $transport = (string) config('sp-jwt-auth.token_endpoints.refresh_transport', 'body');
+        $transport = (string) config('sp-jwt.token_endpoints.refresh_transport', 'body');
 
         return in_array($transport, ['body', 'cookie', 'both'], true) ? $transport : 'body';
     }
@@ -46,12 +46,12 @@ final class RefreshCookie
 
     public static function csrfHeader(): string
     {
-        return (string) config('sp-jwt-auth.token_endpoints.csrf.header', 'X-SP-CSRF');
+        return (string) config('sp-jwt.token_endpoints.csrf.header', 'X-SP-CSRF');
     }
 
     public static function csrfCookieName(): string
     {
-        return (string) config('sp-jwt-auth.token_endpoints.csrf.cookie', 'sp_csrf');
+        return (string) config('sp-jwt.token_endpoints.csrf.cookie', 'sp_csrf');
     }
 
     public static function fromRequest(Request $request): ?string
@@ -64,7 +64,7 @@ final class RefreshCookie
     /** Double-submit check; always true when CSRF protection is switched off. */
     public static function csrfValid(Request $request): bool
     {
-        if (! (bool) config('sp-jwt-auth.token_endpoints.csrf.enabled', true)) {
+        if (! (bool) config('sp-jwt.token_endpoints.csrf.enabled', true)) {
             return true;
         }
 
@@ -90,7 +90,7 @@ final class RefreshCookie
 
         $response->headers->setCookie(self::make(self::name(), $pair->refreshToken, $pair->refreshTokenExpiresAt->getTimestamp(), self::path(), true));
 
-        if ((bool) config('sp-jwt-auth.token_endpoints.csrf.enabled', true)) {
+        if ((bool) config('sp-jwt.token_endpoints.csrf.enabled', true)) {
             $csrf = bin2hex(random_bytes(32));
             $response->headers->setCookie(self::make(self::csrfCookieName(), $csrf, $pair->refreshTokenExpiresAt->getTimestamp(), '/', false));
             // Also readable from the response: a script on another site (or a host-only
@@ -128,12 +128,12 @@ final class RefreshCookie
 
         return is_string($path) && $path !== ''
             ? $path
-            : '/' . trim((string) config('sp-jwt-auth.token_endpoints.route_prefix', 'auth'), '/') . '/token';
+            : '/' . trim((string) config('sp-jwt.token_endpoints.route_prefix', 'auth'), '/') . '/token';
     }
 
     private static function setting(string $key, mixed $default): mixed
     {
-        return config('sp-jwt-auth.token_endpoints.refresh_cookie.' . $key, $default);
+        return config('sp-jwt.token_endpoints.refresh_cookie.' . $key, $default);
     }
 
     /** @param array<mixed> $data */

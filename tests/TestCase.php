@@ -32,20 +32,35 @@ abstract class TestCase extends Orchestra
             'driver' => 'eloquent',
             'model' => User::class,
         ]);
-        $app['config']->set('sp-jwt-auth.issuer', 'https://jwt-auth.test');
-        $app['config']->set('sp-jwt-auth.audience', 'sp-jwt-auth-tests');
-        $app['config']->set('sp-jwt-auth.algorithm', 'RS256');
-        $app['config']->set('sp-jwt-auth.keys.active_kid', 'test-active');
-        $app['config']->set('sp-jwt-auth.keys.items.test-active', [
+        $app['config']->set('sp-jwt.issuer', 'https://jwt-auth.test');
+        $app['config']->set('sp-jwt.audience', 'sp-jwt-tests');
+        $app['config']->set('sp-jwt.algorithm', 'RS256');
+        $app['config']->set('sp-jwt.keys.active_kid', 'test-active');
+        $app['config']->set('sp-jwt.keys.items.test-active', [
             'state' => 'active',
             'private_key' => self::privateKey(),
             'public_key' => self::publicKey(),
         ]);
-        $app['config']->set('sp-jwt-auth.hash_keys.active_id', 'test-hash');
-        $app['config']->set('sp-jwt-auth.hash_keys.items.test-hash', [
+        $app['config']->set('sp-jwt.hash_keys.active_id', 'test-hash');
+        $app['config']->set('sp-jwt.hash_keys.items.test-hash', [
             'state' => 'active',
             'key' => '0123456789abcdef0123456789abcdef',
         ]);
+    }
+
+    protected function tearDown(): void
+    {
+        // vendor:publish in command tests writes into the shared Testbench skeleton; a leaked
+        // config file or migration would change how later tests load config.
+        foreach (['sp-jwt.php', 'sp-jwt-auth.php'] as $file) {
+            @unlink(config_path($file));
+        }
+
+        foreach (glob(database_path('migrations/*_sp_{jwt,oauth}_*.php'), GLOB_BRACE) ?: [] as $file) {
+            @unlink($file);
+        }
+
+        parent::tearDown();
     }
 
     protected function defineDatabaseMigrations(): void

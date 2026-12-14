@@ -16,7 +16,7 @@ final class JwtTokenHttpTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.token_endpoints.enabled', true);
+        $app['config']->set('sp-jwt.token_endpoints.enabled', true);
     }
 
     private function issuePair(): array

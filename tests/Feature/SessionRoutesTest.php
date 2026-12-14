@@ -20,7 +20,7 @@ final class SessionRoutesTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.session_routes.enabled', true);
+        $app['config']->set('sp-jwt.session_routes.enabled', true);
     }
 
     private function signIn(User $user, ?string $deviceId = null, ?string $deviceName = null): TokenPair

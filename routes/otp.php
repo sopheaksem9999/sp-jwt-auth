@@ -9,7 +9,7 @@ use Sopheak\JwtAuth\Services\FirstFactorOtpBroker;
 use Sopheak\JwtAuth\Support\RefreshCookie;
 use Sopheak\JwtAuth\Support\ResponseEnvelope;
 
-Route::prefix((string) config('sp-jwt-auth.first_factor_otp.route_prefix', 'otp'))->group(function (): void {
+Route::prefix((string) config('sp-jwt.first_factor_otp.route_prefix', 'otp'))->group(function (): void {
     Route::post('/request', static function (Request $request, FirstFactorOtpBroker $broker) {
         $data = $request->validate([
             'destination' => ['required', 'string', 'max:255'],
@@ -36,8 +36,8 @@ Route::prefix((string) config('sp-jwt-auth.first_factor_otp.route_prefix', 'otp'
         return response()->json(ResponseEnvelope::wrap([
             'otp_id' => $dispatch->otpId,
             'destination_masked' => $destination->maskedDestination,
-            'expires_in' => (int) config('sp-jwt-auth.first_factor_otp.ttl_minutes', 5) * 60,
-        ], (string) config('sp-jwt-auth.first_factor_otp.response_envelope', 'raw')), 202);
+            'expires_in' => (int) config('sp-jwt.first_factor_otp.ttl_minutes', 5) * 60,
+        ], (string) config('sp-jwt.first_factor_otp.response_envelope', 'raw')), 202);
     });
 
     Route::post('/resend', static function (Request $request, FirstFactorOtpBroker $broker) {
@@ -60,8 +60,8 @@ Route::prefix((string) config('sp-jwt-auth.first_factor_otp.route_prefix', 'otp'
         return response()->json(ResponseEnvelope::wrap([
             'otp_id' => $dispatch->otpId,
             'destination_masked' => $destination->maskedDestination,
-            'expires_in' => (int) config('sp-jwt-auth.first_factor_otp.ttl_minutes', 5) * 60,
-        ], (string) config('sp-jwt-auth.first_factor_otp.response_envelope', 'raw')), 202);
+            'expires_in' => (int) config('sp-jwt.first_factor_otp.ttl_minutes', 5) * 60,
+        ], (string) config('sp-jwt.first_factor_otp.response_envelope', 'raw')), 202);
     });
 
     Route::post('/resend-by-destination', static function (Request $request, FirstFactorOtpBroker $broker) {
@@ -84,8 +84,8 @@ Route::prefix((string) config('sp-jwt-auth.first_factor_otp.route_prefix', 'otp'
         return response()->json(ResponseEnvelope::wrap([
             'otp_id' => $dispatch->otpId,
             'destination_masked' => $destination->maskedDestination,
-            'expires_in' => (int) config('sp-jwt-auth.first_factor_otp.ttl_minutes', 5) * 60,
-        ], (string) config('sp-jwt-auth.first_factor_otp.response_envelope', 'raw')), 202);
+            'expires_in' => (int) config('sp-jwt.first_factor_otp.ttl_minutes', 5) * 60,
+        ], (string) config('sp-jwt.first_factor_otp.response_envelope', 'raw')), 202);
     });
 
     Route::post('/verify', static function (Request $request, FirstFactorOtpBroker $broker) {
@@ -117,10 +117,10 @@ Route::prefix((string) config('sp-jwt-auth.first_factor_otp.route_prefix', 'otp'
             'expires_in' => $verification->pair->expiresIn(),
         ];
 
-        $mode = (string) config('sp-jwt-auth.first_factor_otp.response_envelope', 'raw');
+        $mode = (string) config('sp-jwt.first_factor_otp.response_envelope', 'raw');
 
         if ($mode !== 'raw') {
-            $resource = config('sp-jwt-auth.first_factor_otp.user_resource');
+            $resource = config('sp-jwt.first_factor_otp.user_resource');
 
             $payload['user'] = ResponseEnvelope::serializeUser(
                 $verification->user,

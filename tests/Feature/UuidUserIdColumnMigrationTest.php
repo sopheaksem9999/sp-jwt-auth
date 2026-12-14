@@ -15,7 +15,7 @@ final class UuidUserIdColumnMigrationTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.id_type', 'uuid');
+        $app['config']->set('sp-jwt.id_type', 'uuid');
     }
 
     public function test_user_id_columns_are_uuid_when_configured(): void

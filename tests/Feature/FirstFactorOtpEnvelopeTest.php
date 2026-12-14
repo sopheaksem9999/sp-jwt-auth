@@ -20,9 +20,9 @@ final class FirstFactorOtpEnvelopeTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.first_factor_otp.enabled', true);
-        $app['config']->set('sp-jwt-auth.first_factor_otp.resend_cooldown_seconds', 0);
-        $app['config']->set('sp-jwt-auth.first_factor_otp.response_envelope', 'laravel');
+        $app['config']->set('sp-jwt.first_factor_otp.enabled', true);
+        $app['config']->set('sp-jwt.first_factor_otp.resend_cooldown_seconds', 0);
+        $app['config']->set('sp-jwt.first_factor_otp.response_envelope', 'laravel');
     }
 
     private function bindResolver(User $user): void
@@ -61,8 +61,8 @@ final class FirstFactorOtpEnvelopeTest extends TestCase
 
     public function test_verify_endpoint_includes_user_in_data(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_mode', true);
-        config()->set('sp-jwt-auth.first_factor_otp.test_code', '424242');
+        config()->set('sp-jwt.first_factor_otp.test_mode', true);
+        config()->set('sp-jwt.first_factor_otp.test_code', '424242');
 
         $this->bindResolver($this->createUser());
 
@@ -83,9 +83,9 @@ final class FirstFactorOtpEnvelopeTest extends TestCase
 
     public function test_verify_endpoint_serializes_user_via_resource(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_mode', true);
-        config()->set('sp-jwt-auth.first_factor_otp.test_code', '424242');
-        config()->set('sp-jwt-auth.first_factor_otp.user_resource', TestUserResource::class);
+        config()->set('sp-jwt.first_factor_otp.test_mode', true);
+        config()->set('sp-jwt.first_factor_otp.test_code', '424242');
+        config()->set('sp-jwt.first_factor_otp.user_resource', TestUserResource::class);
 
         $this->bindResolver($this->createUser());
 
@@ -106,7 +106,7 @@ final class FirstFactorOtpEnvelopeTest extends TestCase
 
     public function test_custom_envelope_class_wraps_responses(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.response_envelope', TestEnvelope::class);
+        config()->set('sp-jwt.first_factor_otp.response_envelope', TestEnvelope::class);
 
         $this->bindResolver($this->createUser());
 

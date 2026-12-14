@@ -23,7 +23,7 @@ final class DefaultFirstFactorUserResolverTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.first_factor_otp.user_model', User::class);
+        $app['config']->set('sp-jwt.first_factor_otp.user_model', User::class);
     }
 
     public function test_resolve_finds_user_by_email(): void
@@ -53,7 +53,7 @@ final class DefaultFirstFactorUserResolverTest extends TestCase
 
     public function test_resolve_returns_null_when_column_missing(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.destination_columns', ['phone' => 'phone_col', 'email' => 'email']);
+        config()->set('sp-jwt.first_factor_otp.destination_columns', ['phone' => 'phone_col', 'email' => 'email']);
 
         $this->assertNull($this->resolver()->resolve(OtpDestination::phone('+85512345678'), 'login'));
     }
@@ -88,7 +88,7 @@ final class DefaultFirstFactorUserResolverTest extends TestCase
 
     public function test_missing_model_class_throws(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.user_model', 'App\\Models\\DoesNotExist');
+        config()->set('sp-jwt.first_factor_otp.user_model', 'App\\Models\\DoesNotExist');
 
         $this->expectException(RuntimeException::class);
 

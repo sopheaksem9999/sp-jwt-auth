@@ -77,7 +77,7 @@ final readonly class TotpFactorBroker
         return new TotpEnrolment(
             factorId: $factor->id,
             secret: $secret,
-            uri: Totp::uri($secret, $account, (string) config('sp-jwt-auth.mfa.totp.issuer'), $this->digits(), $this->period()),
+            uri: Totp::uri($secret, $account, (string) config('sp-jwt.mfa.totp.issuer'), $this->digits(), $this->period()),
         );
     }
 
@@ -162,7 +162,7 @@ final readonly class TotpFactorBroker
 
     public function hasConfirmedFactor(Authenticatable $user): bool
     {
-        return (bool) config('sp-jwt-auth.mfa.totp.enabled', false)
+        return (bool) config('sp-jwt.mfa.totp.enabled', false)
             && TotpFactor::query()
                 ->where('user_type', $user::class)
                 ->where('user_id', (string) $user->getAuthIdentifier())
@@ -227,11 +227,11 @@ final readonly class TotpFactorBroker
             }
 
             $attempts = $locked->failed_attempts + 1;
-            $lockNow = $attempts >= max(1, (int) config('sp-jwt-auth.mfa.totp.max_attempts', 5));
+            $lockNow = $attempts >= max(1, (int) config('sp-jwt.mfa.totp.max_attempts', 5));
 
             $locked->forceFill([
                 'failed_attempts' => $lockNow ? 0 : $attempts,
-                'locked_until' => $lockNow ? now()->addMinutes((int) config('sp-jwt-auth.mfa.totp.lockout_minutes', 15)) : null,
+                'locked_until' => $lockNow ? now()->addMinutes((int) config('sp-jwt.mfa.totp.lockout_minutes', 15)) : null,
             ])->save();
 
             return ['failed', $lockNow];
@@ -270,7 +270,7 @@ final readonly class TotpFactorBroker
         $code = str_replace(' ', '', $code);
         $secret = $this->encrypter()->decryptString($factor->secret_encrypted);
         $current = Totp::step(now()->getTimestamp(), $this->period());
-        $window = max(0, (int) config('sp-jwt-auth.mfa.totp.window', 1));
+        $window = max(0, (int) config('sp-jwt.mfa.totp.window', 1));
         $matched = null;
 
         for ($step = $current - $window; $step <= $current + $window; $step++) {
@@ -322,7 +322,7 @@ final readonly class TotpFactorBroker
         DB::transaction(function () use ($factor, &$plain): void {
             TotpRecoveryCode::query()->where('factor_id', $factor->id)->delete();
 
-            foreach (range(1, max(1, (int) config('sp-jwt-auth.mfa.totp.recovery_codes', 10))) as $ignored) {
+            foreach (range(1, max(1, (int) config('sp-jwt.mfa.totp.recovery_codes', 10))) as $ignored) {
                 $code = $this->randomRecoveryCode();
                 $hash = $this->hasher->hash($this->normalizeRecoveryCode($code));
 
@@ -382,19 +382,19 @@ final readonly class TotpFactorBroker
 
     private function assertEnabled(): void
     {
-        if (! (bool) config('sp-jwt-auth.mfa.totp.enabled', false)) {
-            throw new RuntimeException('TOTP is disabled. Set sp-jwt-auth.mfa.totp.enabled to true.');
+        if (! (bool) config('sp-jwt.mfa.totp.enabled', false)) {
+            throw new RuntimeException('TOTP is disabled. Set sp-jwt.mfa.totp.enabled to true.');
         }
     }
 
     private function digits(): int
     {
-        return min(10, max(6, (int) config('sp-jwt-auth.mfa.totp.digits', 6)));
+        return min(10, max(6, (int) config('sp-jwt.mfa.totp.digits', 6)));
     }
 
     private function period(): int
     {
-        return max(1, (int) config('sp-jwt-auth.mfa.totp.period', 30));
+        return max(1, (int) config('sp-jwt.mfa.totp.period', 30));
     }
 
     /**
@@ -403,10 +403,10 @@ final readonly class TotpFactorBroker
      */
     private function encrypter(): Encrypter
     {
-        $key = (string) config('sp-jwt-auth.mfa.totp.encryption_key', '');
+        $key = (string) config('sp-jwt.mfa.totp.encryption_key', '');
 
         if ($key === '') {
-            throw new RuntimeException('Set sp-jwt-auth.mfa.totp.encryption_key (SP_JWT_TOTP_ENCRYPTION_KEY) to a base64: 32-byte key.');
+            throw new RuntimeException('Set sp-jwt.mfa.totp.encryption_key (SP_JWT_TOTP_ENCRYPTION_KEY) to a base64: 32-byte key.');
         }
 
         $raw = str_starts_with($key, 'base64:') ? base64_decode(substr($key, 7), true) : $key;

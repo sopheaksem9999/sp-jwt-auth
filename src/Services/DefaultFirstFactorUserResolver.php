@@ -62,10 +62,10 @@ final class DefaultFirstFactorUserResolver implements FirstFactorUserResolver
     /** @return class-string */
     private function modelClass(): string
     {
-        $model = config('sp-jwt-auth.first_factor_otp.user_model');
+        $model = config('sp-jwt.first_factor_otp.user_model');
 
         if (! is_string($model) || $model === '') {
-            throw new RuntimeException('sp-jwt-auth.first_factor_otp.user_model is not configured.');
+            throw new RuntimeException('sp-jwt.first_factor_otp.user_model is not configured.');
         }
 
         if (! class_exists($model)) {
@@ -78,7 +78,7 @@ final class DefaultFirstFactorUserResolver implements FirstFactorUserResolver
     private function columnFor(string $channel): ?string
     {
         $key = $channel === 'email' ? 'email' : 'phone';
-        $columns = config('sp-jwt-auth.first_factor_otp.destination_columns', []);
+        $columns = config('sp-jwt.first_factor_otp.destination_columns', []);
 
         $column = $columns[$key] ?? null;
 
@@ -87,6 +87,6 @@ final class DefaultFirstFactorUserResolver implements FirstFactorUserResolver
 
     private function requestedTypeColumn(): string
     {
-        return (string) config('sp-jwt-auth.first_factor_otp.requested_type_column', 'type');
+        return (string) config('sp-jwt.first_factor_otp.requested_type_column', 'type');
     }
 }

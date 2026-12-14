@@ -15,7 +15,7 @@ final class McpCommand extends Command
     /** Deprecated alias kept for backward compatibility. */
     protected $aliases = ['sp-jwt-auth:mcp'];
 
-    protected $description = 'Run the sp-jwt-auth Model Context Protocol (stdio) server.';
+    protected $description = 'Run the sp-jwt Model Context Protocol (stdio) server.';
 
     public function handle(StdioTransport $transport, McpServer $server): int
     {

@@ -281,7 +281,7 @@ final class OtpDeliveryResultTest extends TestCase
 
     public function test_per_destination_test_code_skips_result_aware_sender(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_codes', 'dev@mail.com:009988');
+        config()->set('sp-jwt.first_factor_otp.test_codes', 'dev@mail.com:009988');
 
         Event::fake([OtpCodeSent::class, OtpCodeCreated::class]);
 
@@ -297,8 +297,8 @@ final class OtpDeliveryResultTest extends TestCase
 
     public function test_global_test_mode_skips_result_aware_sender(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_mode', true);
-        config()->set('sp-jwt-auth.first_factor_otp.test_code', '424242');
+        config()->set('sp-jwt.first_factor_otp.test_mode', true);
+        config()->set('sp-jwt.first_factor_otp.test_code', '424242');
 
         Event::fake([OtpCodeSent::class, OtpCodeCreated::class]);
 

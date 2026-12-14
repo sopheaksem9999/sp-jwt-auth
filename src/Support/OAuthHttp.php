@@ -104,6 +104,6 @@ final class OAuthHttp
 
     private static function legacy(): bool
     {
-        return (bool) config('sp-jwt-auth.oauth_server.legacy_responses', false);
+        return (bool) config('sp-jwt.oauth_server.legacy_responses', false);
     }
 }

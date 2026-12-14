@@ -13,7 +13,7 @@ use Sopheak\JwtAuth\Models\Device;
 use Sopheak\JwtAuth\Services\DeviceService;
 use Sopheak\JwtAuth\Tests\TestCase;
 
-/** Device keys follow sp-jwt-auth.id_type, because tokens store them in user_id. */
+/** Device keys follow sp-jwt.id_type, because tokens store them in user_id. */
 final class DeviceModuleUuidTest extends TestCase
 {
     #[Override]
@@ -21,9 +21,9 @@ final class DeviceModuleUuidTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.id_type', 'uuid');
-        $app['config']->set('sp-jwt-auth.devices.enabled', true);
-        $app['config']->set('sp-jwt-auth.token_endpoints.enabled', true);
+        $app['config']->set('sp-jwt.id_type', 'uuid');
+        $app['config']->set('sp-jwt.devices.enabled', true);
+        $app['config']->set('sp-jwt.token_endpoints.enabled', true);
     }
 
     public function test_uuid_device_keys_work_for_tokens_refresh_and_middleware(): void

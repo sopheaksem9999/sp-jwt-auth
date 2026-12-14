@@ -66,7 +66,7 @@ final class ExternalIdentityStore
 
     private function providerTokens(ExternalIdentity $identity): ?array
     {
-        if (! (bool) config('sp-jwt-auth.external_identities.store_provider_tokens', false)) {
+        if (! (bool) config('sp-jwt.external_identities.store_provider_tokens', false)) {
             return null;
         }
 

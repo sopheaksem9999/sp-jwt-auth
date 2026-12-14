@@ -8,13 +8,13 @@ use Illuminate\Support\Facades\Schema;
 use Sopheak\JwtAuth\Support\UserIdColumn;
 
 // Always created (like the first-factor OTP tables) and left empty unless
-// sp-jwt-auth.devices.enabled is true.
+// sp-jwt.devices.enabled is true.
 return new class () extends Migration {
     public function up(): void
     {
         Schema::create('sp_jwt_devices', function (Blueprint $table): void {
             // The key follows id_type because device tokens store it in sp_jwt_*_tokens.user_id.
-            config('sp-jwt-auth.id_type', 'integer') === 'uuid'
+            config('sp-jwt.id_type', 'integer') === 'uuid'
                 ? $table->uuid('id')->primary()
                 : $table->id();
             $table->uuid('public_id')->unique('sp_jwt_devices_public_unique');

@@ -15,7 +15,7 @@ final class ApiKeyTest extends TestCase
 {
     public function test_api_key_plaintext_is_returned_once_and_validates_principal(): void
     {
-        config()->set('sp-jwt-auth.api_keys.enabled', true);
+        config()->set('sp-jwt.api_keys.enabled', true);
 
         $result = app(ApiKeyService::class)->createApiKey(new ApiKeyContext(
             ownerType: 'tenant',
@@ -38,7 +38,7 @@ final class ApiKeyTest extends TestCase
 
     public function test_api_key_context_can_be_created_for_company_integrations(): void
     {
-        config()->set('sp-jwt-auth.api_keys.enabled', true);
+        config()->set('sp-jwt.api_keys.enabled', true);
 
         $context = ApiKeyContext::forCompany(
             companyId: 42,
@@ -58,7 +58,7 @@ final class ApiKeyTest extends TestCase
 
     public function test_api_key_middleware_authenticates_and_checks_scope(): void
     {
-        config()->set('sp-jwt-auth.api_keys.enabled', true);
+        config()->set('sp-jwt.api_keys.enabled', true);
         Route::middleware(['sp.api_key', 'sp.api_key.scope:invoices.write'])
             ->get('/api-key-protected', fn (): array => ['owner' => request()->attributes->get('sp_api_key_principal')->ownerId]);
 
@@ -77,7 +77,7 @@ final class ApiKeyTest extends TestCase
 
     public function test_revoked_api_key_fails_validation(): void
     {
-        config()->set('sp-jwt-auth.api_keys.enabled', true);
+        config()->set('sp-jwt.api_keys.enabled', true);
         $result = app(ApiKeyService::class)->createApiKey(new ApiKeyContext(
             ownerType: 'tenant',
             ownerId: '42',

@@ -111,11 +111,11 @@ final class SmsOtpSender implements OtpChannelSender
     public function send(OtpDispatch $dispatch): void
     {
         $message = OtpMessageFormatter::format(
-            config('sp-jwt-auth.first_factor_otp.message_template.sms'),
+            config('sp-jwt.first_factor_otp.message_template.sms'),
             [
                 'app' => config('app.name'),
                 'code' => $dispatch->plaintextCode,
-                'ttl' => config('sp-jwt-auth.first_factor_otp.ttl_minutes'),
+                'ttl' => config('sp-jwt.first_factor_otp.ttl_minutes'),
             ],
         );
 

@@ -6,6 +6,7 @@ namespace Sopheak\JwtAuth\Console;
 
 use Illuminate\Console\Command;
 use Sopheak\JwtAuth\Support\AuthConfigPatcher;
+use Sopheak\JwtAuth\Support\ConfigNamespace;
 use Sopheak\JwtAuth\Support\SetupValidator;
 
 final class ValidateCommand extends Command
@@ -17,22 +18,34 @@ final class ValidateCommand extends Command
     /** Deprecated alias kept for backward compatibility. */
     protected $aliases = ['sp-jwt-auth:validate'];
 
-    protected $description = 'Validate client application setup for sp-jwt-auth.';
+    protected $description = 'Validate client application setup for sp-jwt.';
 
     public function handle(SetupValidator $validator): int
     {
         if ($this->option('fix')) {
-            $this->call('vendor:publish', ['--tag' => 'sp-jwt-auth-config']);
-            $this->call('vendor:publish', ['--tag' => 'sp-jwt-auth-migrations']);
+            $this->call('vendor:publish', ['--tag' => 'sp-jwt-config']);
+            $this->call('vendor:publish', ['--tag' => 'sp-jwt-migrations']);
             $this->patchAuthConfig();
         }
 
         $report = $validator->report();
 
+        $deprecations = ConfigNamespace::legacyDetected($this->laravel)
+            ? ['config/sp-jwt-auth.php is deprecated: the package now reads the sp-jwt config key. Rename it to config/sp-jwt.php (or run `php artisan vendor:publish --tag=sp-jwt-config`); sp-jwt values override sp-jwt-auth values until then.']
+            : [];
+
         if ($this->option('json')) {
+            if ($deprecations !== []) {
+                $report['deprecations'] = $deprecations;
+            }
+
             $this->line(json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
             return $report['status'] === 'ok' ? self::SUCCESS : self::FAILURE;
+        }
+
+        foreach ($deprecations as $deprecation) {
+            $this->warn($deprecation);
         }
 
         foreach ($report['warnings'] as $warning) {
@@ -50,7 +63,7 @@ final class ValidateCommand extends Command
             return self::FAILURE;
         }
 
-        $this->info('sp-jwt-auth setup looks valid.');
+        $this->info('sp-jwt setup looks valid.');
 
         return self::SUCCESS;
     }

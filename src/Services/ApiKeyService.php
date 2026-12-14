@@ -29,10 +29,10 @@ final readonly class ApiKeyService
 
     public function createApiKey(ApiKeyContext $context): ApiKeyPlaintextResult
     {
-        $prefix = (string) config('sp-jwt-auth.api_keys.prefix', 'spak');
-        $environment = (string) config('sp-jwt-auth.api_keys.environment', 'live');
-        $publicId = Str::lower(Str::random((int) config('sp-jwt-auth.api_keys.public_id_length', 16)));
-        $secret = bin2hex(random_bytes((int) config('sp-jwt-auth.api_keys.secret_bytes', 32)));
+        $prefix = (string) config('sp-jwt.api_keys.prefix', 'spak');
+        $environment = (string) config('sp-jwt.api_keys.environment', 'live');
+        $publicId = Str::lower(Str::random((int) config('sp-jwt.api_keys.public_id_length', 16)));
+        $secret = bin2hex(random_bytes((int) config('sp-jwt.api_keys.secret_bytes', 32)));
         $hash = $this->hasher->hash($secret);
         $plaintext = sprintf('%s_%s_%s.%s', $prefix, $environment, $publicId, $secret);
         $expiresAt = $this->resolveExpiry($context->expiresAt);
@@ -149,9 +149,9 @@ final readonly class ApiKeyService
      */
     private function resolveExpiry(?CarbonInterface $requested): ?CarbonInterface
     {
-        $default = config('sp-jwt-auth.api_keys.default_ttl_days');
-        $max = (int) config('sp-jwt-auth.api_keys.max_ttl_days', 0);
-        $allowNever = (bool) config('sp-jwt-auth.api_keys.allow_never_expires', false);
+        $default = config('sp-jwt.api_keys.default_ttl_days');
+        $max = (int) config('sp-jwt.api_keys.max_ttl_days', 0);
+        $allowNever = (bool) config('sp-jwt.api_keys.allow_never_expires', false);
 
         if (! $requested instanceof CarbonInterface) {
             if ($default !== null && $default !== '') {

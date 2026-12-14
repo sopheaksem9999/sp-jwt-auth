@@ -39,10 +39,10 @@ final readonly class PasswordResetBroker
             'email_masked' => $this->maskEmail($email),
             'token_hash' => $hash['hash'],
             'hash_key_id' => $hash['hash_key_id'],
-            'max_attempts' => (int) config('sp-jwt-auth.password_reset.max_attempts', 5),
+            'max_attempts' => (int) config('sp-jwt.password_reset.max_attempts', 5),
             'metadata' => $metadata,
             'sent_at' => now(),
-            'expires_at' => now()->addMinutes((int) config('sp-jwt-auth.password_reset.ttl_minutes', 60)),
+            'expires_at' => now()->addMinutes((int) config('sp-jwt.password_reset.ttl_minutes', 60)),
         ]);
 
         $dispatch = new PasswordResetDispatch($id, $id . '.' . $secret, $secret, $user, strtolower(trim($email)), $record);

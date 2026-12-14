@@ -22,8 +22,8 @@ final class RefreshCookieTransportTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.token_endpoints.enabled', true);
-        $app['config']->set('sp-jwt-auth.token_endpoints.refresh_transport', 'cookie');
+        $app['config']->set('sp-jwt.token_endpoints.enabled', true);
+        $app['config']->set('sp-jwt.token_endpoints.refresh_transport', 'cookie');
     }
 
     private function pair(): TokenPair
@@ -156,9 +156,9 @@ final class RefreshCookieTransportTest extends TestCase
 
     public function test_csrf_can_be_disabled_and_same_site_none_forces_secure(): void
     {
-        config()->set('sp-jwt-auth.token_endpoints.csrf.enabled', false);
-        config()->set('sp-jwt-auth.token_endpoints.refresh_cookie.same_site', 'none');
-        config()->set('sp-jwt-auth.token_endpoints.refresh_cookie.secure', false);
+        config()->set('sp-jwt.token_endpoints.csrf.enabled', false);
+        config()->set('sp-jwt.token_endpoints.refresh_cookie.same_site', 'none');
+        config()->set('sp-jwt.token_endpoints.refresh_cookie.secure', false);
 
         $pair = $this->pair();
 
@@ -174,7 +174,7 @@ final class RefreshCookieTransportTest extends TestCase
 
     public function test_both_mode_accepts_body_and_cookie_and_returns_the_token_in_both(): void
     {
-        config()->set('sp-jwt-auth.token_endpoints.refresh_transport', 'both');
+        config()->set('sp-jwt.token_endpoints.refresh_transport', 'both');
         $pair = $this->pair();
 
         $response = $this->postJson('/auth/token/refresh', ['refresh_token' => $pair->refreshToken]);
@@ -185,7 +185,7 @@ final class RefreshCookieTransportTest extends TestCase
 
     public function test_body_mode_is_unchanged(): void
     {
-        config()->set('sp-jwt-auth.token_endpoints.refresh_transport', 'body');
+        config()->set('sp-jwt.token_endpoints.refresh_transport', 'body');
         $pair = $this->pair();
 
         $this->postJson('/auth/token/refresh')->assertStatus(422);

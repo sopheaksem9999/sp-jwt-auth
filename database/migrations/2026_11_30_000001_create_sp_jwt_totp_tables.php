@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 use Sopheak\JwtAuth\Support\UserIdColumn;
 
 // Always created (like the other optional modules) and left empty unless
-// sp-jwt-auth.mfa.totp.enabled is true.
+// sp-jwt.mfa.totp.enabled is true.
 return new class () extends Migration {
     public function up(): void
     {

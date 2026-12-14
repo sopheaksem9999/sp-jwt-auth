@@ -19,11 +19,11 @@ final class SetupCommand extends Command
     /** Deprecated alias kept for backward compatibility. */
     protected $aliases = ['sp-jwt-auth:setup'];
 
-    protected $description = 'Publish sp-jwt-auth client scaffolding and optionally configure the Laravel API guard.';
+    protected $description = 'Publish sp-jwt client scaffolding and optionally configure the Laravel API guard.';
 
     public function handle(): int
     {
-        $publishOptions = ['--tag' => 'sp-jwt-auth-config'];
+        $publishOptions = ['--tag' => 'sp-jwt-config'];
 
         if ($this->option('force')) {
             $publishOptions['--force'] = true;
@@ -32,7 +32,7 @@ final class SetupCommand extends Command
         $this->call('vendor:publish', $publishOptions);
 
         if (! $this->option('skip-migrations')) {
-            $publishOptions['--tag'] = 'sp-jwt-auth-migrations';
+            $publishOptions['--tag'] = 'sp-jwt-migrations';
             $this->call('vendor:publish', $publishOptions);
         }
 
@@ -50,7 +50,7 @@ final class SetupCommand extends Command
 
         $this->ensureRefreshHashKey();
 
-        $this->line('Run php artisan sp-jwt:validate after reviewing config/sp-jwt-auth.php.');
+        $this->line('Run php artisan sp-jwt:validate after reviewing config/sp-jwt.php.');
 
         return self::SUCCESS;
     }
@@ -87,7 +87,7 @@ final class SetupCommand extends Command
 
     private function ensureRefreshHashKey(): void
     {
-        if (is_string(config('sp-jwt-auth.hash_keys.items.default.key'))) {
+        if (is_string(config('sp-jwt.hash_keys.items.default.key'))) {
             return;
         }
 

@@ -91,7 +91,7 @@ final readonly class OAuthServerService
             throw new InvalidArgumentException('OAuth clients must use PKCE.');
         }
 
-        if (! $client->confidential && (bool) config('sp-jwt-auth.oauth_server.require_pkce_for_public_clients', true) && ! is_string($codeChallenge)) {
+        if (! $client->confidential && (bool) config('sp-jwt.oauth_server.require_pkce_for_public_clients', true) && ! is_string($codeChallenge)) {
             throw new InvalidArgumentException('Public OAuth clients must use PKCE.');
         }
 
@@ -117,7 +117,7 @@ final readonly class OAuthServerService
         $scopes = $this->scopes->validateForClient($request->client, $context->scopes ?: $request->scopes);
         $code = bin2hex(random_bytes(32));
         $hash = $this->hasher->hash($code);
-        $expiresAt = now()->addMinutes((int) config('sp-jwt-auth.oauth_server.auth_code_ttl_minutes', 10));
+        $expiresAt = now()->addMinutes((int) config('sp-jwt.oauth_server.auth_code_ttl_minutes', 10));
 
         $record = OAuthAuthorizationCode::query()->create([
             'id' => (string) Str::uuid(),
@@ -317,7 +317,7 @@ final readonly class OAuthServerService
      */
     private function ownerClaims(OAuthClient $client): array
     {
-        if (! (bool) config('sp-jwt-auth.oauth_server.owner_claims', false)) {
+        if (! (bool) config('sp-jwt.oauth_server.owner_claims', false)) {
             return [];
         }
 
@@ -337,7 +337,7 @@ final readonly class OAuthServerService
      */
     private function issueExchangedToken(Request $request): OAuthTokenResponse
     {
-        if (! (bool) config('sp-jwt-auth.oauth_server.token_exchange.enabled', false)) {
+        if (! (bool) config('sp-jwt.oauth_server.token_exchange.enabled', false)) {
             throw new OAuthUnsupportedGrantTypeException('OAuth grant type is unsupported.');
         }
 
@@ -366,7 +366,7 @@ final readonly class OAuthServerService
 
         $depth = (int) ($subject->claims['exchange_depth'] ?? 0) + 1;
 
-        if ($depth > max(1, (int) config('sp-jwt-auth.oauth_server.token_exchange.max_depth', 2))) {
+        if ($depth > max(1, (int) config('sp-jwt.oauth_server.token_exchange.max_depth', 2))) {
             throw new OAuthInvalidGrantException('The subject token has been exchanged too many times.');
         }
 
@@ -420,8 +420,8 @@ final readonly class OAuthServerService
         [$publicId, $secret, $deviceCode] = $this->makeOpaqueToken('spdc');
         $secretHash = $this->hasher->hash($secret);
         $userCode = $this->generateUserCode();
-        $ttl = max(1, (int) config('sp-jwt-auth.oauth_server.device.ttl_minutes', 15));
-        $interval = max(1, (int) config('sp-jwt-auth.oauth_server.device.interval_seconds', 5));
+        $ttl = max(1, (int) config('sp-jwt.oauth_server.device.ttl_minutes', 15));
+        $interval = max(1, (int) config('sp-jwt.oauth_server.device.interval_seconds', 5));
 
         OAuthDeviceCode::query()->create([
             'id' => (string) Str::uuid(),
@@ -437,7 +437,7 @@ final readonly class OAuthServerService
         ]);
 
         $formatted = substr($userCode, 0, 4) . '-' . substr($userCode, 4);
-        $uri = (string) (config('sp-jwt-auth.oauth_server.device.verification_uri') ?: url('/device'));
+        $uri = (string) (config('sp-jwt.oauth_server.device.verification_uri') ?: url('/device'));
 
         return new OAuthDeviceAuthorization(
             deviceCode: $deviceCode,
@@ -523,7 +523,7 @@ final readonly class OAuthServerService
 
     private function assertDeviceEnabled(): void
     {
-        if (! (bool) config('sp-jwt-auth.oauth_server.device.enabled', false)) {
+        if (! (bool) config('sp-jwt.oauth_server.device.enabled', false)) {
             throw new OAuthUnsupportedGrantTypeException('OAuth grant type is unsupported.');
         }
     }
@@ -550,7 +550,7 @@ final readonly class OAuthServerService
     private function pendingDeviceCode(string $userCode, ?string $throttleKey, bool $lock): OAuthDeviceCode
     {
         $key = 'sp-oauth-device:' . ($throttleKey ?? (app()->bound('request') ? (string) request()->ip() : 'cli'));
-        $max = max(1, (int) config('sp-jwt-auth.oauth_server.device.max_user_code_attempts', 5));
+        $max = max(1, (int) config('sp-jwt.oauth_server.device.max_user_code_attempts', 5));
 
         if (RateLimiter::tooManyAttempts($key, $max)) {
             throw new OAuthInvalidGrantException('Too many attempts. Try again later.');
@@ -746,7 +746,7 @@ final readonly class OAuthServerService
     /** The normal lifetime, but never later than $notAfter (an exchanged token does not outlive its subject). */
     private function accessExpiry(?CarbonInterface $notAfter): CarbonInterface
     {
-        $expires = now()->addMinutes((int) config('sp-jwt-auth.oauth_server.access_token_ttl_minutes', 60));
+        $expires = now()->addMinutes((int) config('sp-jwt.oauth_server.access_token_ttl_minutes', 60));
 
         return $notAfter instanceof CarbonInterface && $notAfter->lessThan($expires) ? $notAfter : $expires;
     }
@@ -791,7 +791,7 @@ final readonly class OAuthServerService
             'hash_key_id' => $hash['hash_key_id'],
             'scopes' => array_values($scopes),
             'claims' => $claims,
-            'expires_at' => now()->addDays((int) config('sp-jwt-auth.oauth_server.refresh_token_ttl_days', 30)),
+            'expires_at' => now()->addDays((int) config('sp-jwt.oauth_server.refresh_token_ttl_days', 30)),
         ]);
 
         return $plaintext;
@@ -803,7 +803,7 @@ final readonly class OAuthServerService
      */
     private function pkceStrict(): bool
     {
-        return (bool) config('sp-jwt-auth.oauth_server.pkce_strict', false);
+        return (bool) config('sp-jwt.oauth_server.pkce_strict', false);
     }
 
     private function validPkce(OAuthAuthorizationCode $code, string $verifier): bool

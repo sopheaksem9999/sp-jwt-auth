@@ -16,7 +16,7 @@ final class NewDeviceLoginTest extends TestCase
     {
         parent::setUp();
 
-        config()->set('sp-jwt-auth.new_device_event', true);
+        config()->set('sp-jwt.new_device_event', true);
     }
 
     /**
@@ -104,14 +104,14 @@ final class NewDeviceLoginTest extends TestCase
 
     public function test_the_shipped_default_is_off(): void
     {
-        $defaults = require __DIR__ . '/../../config/sp-jwt-auth.php';
+        $defaults = require __DIR__ . '/../../config/sp-jwt.php';
 
         $this->assertFalse($defaults['new_device_event']);
     }
 
     public function test_it_fires_nothing_when_the_option_is_off(): void
     {
-        config()->set('sp-jwt-auth.new_device_event', false);
+        config()->set('sp-jwt.new_device_event', false);
         $user = $this->createUser();
         $this->signIn($user, 'phone-1');
 

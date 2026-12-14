@@ -8,8 +8,8 @@ use Sopheak\JwtAuth\Models\JwtAccessToken;
 use Sopheak\JwtAuth\Services\JwtTokenService;
 use Sopheak\JwtAuth\Support\ResponseEnvelope;
 
-$guard = (string) config('sp-jwt-auth.guard', 'api');
-$envelope = static fn (array $payload): array => ResponseEnvelope::wrap($payload, (string) config('sp-jwt-auth.token_endpoints.response_envelope', 'raw'));
+$guard = (string) config('sp-jwt.guard', 'api');
+$envelope = static fn (array $payload): array => ResponseEnvelope::wrap($payload, (string) config('sp-jwt.token_endpoints.response_envelope', 'raw'));
 
 // Only the signed-in user's own sessions are ever listed or revoked. A session id that
 // belongs to someone else answers 404, the same as one that does not exist.
@@ -23,8 +23,8 @@ $ownSession = static function (Request $request, string $sessionId) use ($guard)
         ->first();
 };
 
-Route::prefix(trim((string) config('sp-jwt-auth.session_routes.route_prefix', 'auth/sessions'), '/'))
-    ->middleware(array_merge(['auth:' . $guard], (array) config('sp-jwt-auth.session_routes.middleware', [])))
+Route::prefix(trim((string) config('sp-jwt.session_routes.route_prefix', 'auth/sessions'), '/'))
+    ->middleware(array_merge(['auth:' . $guard], (array) config('sp-jwt.session_routes.middleware', [])))
     ->group(static function () use ($guard, $envelope, $ownSession): void {
         // The user's sessions that can still refresh, newest activity first.
         Route::get('/', static function (Request $request, JwtTokenService $jwt) use ($guard, $envelope) {

@@ -76,7 +76,7 @@ php artisan migrate
 php artisan sp-jwt:validate
 ```
 
-Artisan commands use the `sp-jwt:` prefix. The older `sp-jwt-auth:` names still work as deprecated aliases.
+Artisan commands use the `sp-jwt:` prefix. The older `sp-jwt-auth:` names still work as deprecated aliases. Configuration lives under the `sp-jwt` key (`config/sp-jwt.php`, tag `sp-jwt-config`); an existing `config/sp-jwt-auth.php` keeps working, see the migration guide in `docs/advanced/migration.md`.
 
 The setup command publishes config, generates local signing keys, and configures the Laravel `api` guard. If your `config/auth.php` is custom, add it manually:
 

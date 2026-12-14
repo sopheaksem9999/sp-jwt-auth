@@ -53,15 +53,15 @@ final readonly class JwtTokenService
 
         $key = $this->keys->active();
         $now = CarbonImmutable::now();
-        $accessExpiresAt = $now->addMinutes((int) config('sp-jwt-auth.access_ttl_minutes', 15));
-        $refreshExpiresAt = $now->addDays((int) config('sp-jwt-auth.refresh_ttl_days', 60));
+        $accessExpiresAt = $now->addMinutes((int) config('sp-jwt.access_ttl_minutes', 15));
+        $refreshExpiresAt = $now->addDays((int) config('sp-jwt.refresh_ttl_days', 60));
         $accessId = (string) Str::uuid();
         $refreshId = (string) Str::uuid();
         $isNewLogin = ! $context->sessionId;
         $sessionId = $context->sessionId ?: (string) Str::uuid();
-        $unknownDevice = $isNewLogin && (bool) config('sp-jwt-auth.new_device_event', false) && $this->isUnknownDevice($user, $context);
-        $issuer = (string) config('sp-jwt-auth.issuer');
-        $audience = $context->audience ?? config('sp-jwt-auth.audience');
+        $unknownDevice = $isNewLogin && (bool) config('sp-jwt.new_device_event', false) && $this->isUnknownDevice($user, $context);
+        $issuer = (string) config('sp-jwt.issuer');
+        $audience = $context->audience ?? config('sp-jwt.audience');
         $subject = $context->subjectValue();
 
         $accessToken = JwtAccessToken::query()->create([
@@ -150,10 +150,10 @@ final readonly class JwtTokenService
             $header = JWT::jsonDecode(JWT::urlsafeB64Decode($parts[0]));
             $kid = (string) ($header->kid ?? '');
             $key = $this->keys->forVerification($kid);
-            JWT::$leeway = max(0, (int) config('sp-jwt-auth.clock_skew_seconds', 0));
+            JWT::$leeway = max(0, (int) config('sp-jwt.clock_skew_seconds', 0));
             $decoded = JWT::decode($jwt, new Key($key->publicKey, $key->algorithm));
-            $issuer = (string) config('sp-jwt-auth.issuer');
-            $audience = config('sp-jwt-auth.audience');
+            $issuer = (string) config('sp-jwt.issuer');
+            $audience = config('sp-jwt.audience');
 
             if (($decoded->iss ?? null) !== $issuer) {
                 throw new RuntimeException('Invalid issuer.');
@@ -164,7 +164,7 @@ final readonly class JwtTokenService
             }
 
             $token = JwtAccessToken::query()->find((string) ($decoded->jti ?? ''));
-            $leewaySeconds = max(0, (int) config('sp-jwt-auth.clock_skew_seconds', 0));
+            $leewaySeconds = max(0, (int) config('sp-jwt.clock_skew_seconds', 0));
 
             if (! $token instanceof JwtAccessToken || $token->isRevoked() || $token->expires_at->copy()->addSeconds($leewaySeconds)->isPast()) {
                 throw new RuntimeException('Access token is inactive.');
@@ -386,7 +386,7 @@ final readonly class JwtTokenService
 
     private function applyReuseDetection(JwtRefreshToken $row): void
     {
-        match ((string) config('sp-jwt-auth.reuse_detection', 'revoke_session')) {
+        match ((string) config('sp-jwt.reuse_detection', 'revoke_session')) {
             'revoke_user' => $this->revokeRowsForUser($row->user_type, $row->user_id),
             'revoke_session' => $this->revokeSession($row->session_id),
             default => null,

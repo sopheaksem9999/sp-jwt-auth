@@ -9,7 +9,7 @@ use Sopheak\JwtAuth\Services\JwtTokenService;
 use Sopheak\JwtAuth\Support\RefreshCookie;
 use Sopheak\JwtAuth\Support\ResponseEnvelope;
 
-Route::prefix((string) config('sp-jwt-auth.token_endpoints.route_prefix', 'auth'))->group(function (): void {
+Route::prefix((string) config('sp-jwt.token_endpoints.route_prefix', 'auth'))->group(function (): void {
     Route::post('/token/refresh', static function (Request $request, JwtTokenService $jwt) {
         $token = null;
         $fromCookie = false;
@@ -57,7 +57,7 @@ Route::prefix((string) config('sp-jwt-auth.token_endpoints.route_prefix', 'auth'
             'expires_in' => $pair->expiresIn(),
         ];
 
-        $response = response()->json(ResponseEnvelope::wrap($payload, (string) config('sp-jwt-auth.token_endpoints.response_envelope', 'raw')));
+        $response = response()->json(ResponseEnvelope::wrap($payload, (string) config('sp-jwt.token_endpoints.response_envelope', 'raw')));
 
         return RefreshCookie::attach($response, $pair);
     });
@@ -66,7 +66,7 @@ Route::prefix((string) config('sp-jwt-auth.token_endpoints.route_prefix', 'auth'
     // from the body or cookie, so logout still works after the access token expired.
     Route::post('/token/revoke', static function (Request $request, JwtTokenService $jwt) {
         $unauthenticated = static fn () => response()->json(['message' => 'Unauthenticated.'], 401);
-        $token = auth((string) config('sp-jwt-auth.guard', 'api'))->user()?->token();
+        $token = auth((string) config('sp-jwt.guard', 'api'))->user()?->token();
         $revoked = false;
         $usedCookie = false;
 
@@ -93,7 +93,7 @@ Route::prefix((string) config('sp-jwt-auth.token_endpoints.route_prefix', 'auth'
             $revoked = $jwt->revokeSessionByRefreshToken($candidate);
         }
 
-        $body = ResponseEnvelope::wrap([], (string) config('sp-jwt-auth.token_endpoints.response_envelope', 'raw'));
+        $body = ResponseEnvelope::wrap([], (string) config('sp-jwt.token_endpoints.response_envelope', 'raw'));
         $response = $revoked
             ? response()->json($body === [] ? new stdClass() : $body)
             : $unauthenticated();

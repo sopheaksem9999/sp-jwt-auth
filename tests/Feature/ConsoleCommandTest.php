@@ -103,28 +103,28 @@ final class ConsoleCommandTest extends TestCase
 
     public function test_validate_command_fails_when_active_kid_is_missing(): void
     {
-        config()->set('sp-jwt-auth.keys.active_kid', '');
+        config()->set('sp-jwt.keys.active_kid', '');
 
         $this->artisan('sp-jwt:validate')
-            ->expectsOutputToContain('sp-jwt-auth.keys.active_kid must be configured.')
+            ->expectsOutputToContain('sp-jwt.keys.active_kid must be configured.')
             ->assertExitCode(1);
     }
 
     public function test_validate_command_fails_when_active_hash_key_is_missing(): void
     {
-        config()->set('sp-jwt-auth.hash_keys.active_id', '');
+        config()->set('sp-jwt.hash_keys.active_id', '');
 
         $this->artisan('sp-jwt:validate')
-            ->expectsOutputToContain('sp-jwt-auth.hash_keys.active_id must be configured.')
+            ->expectsOutputToContain('sp-jwt.hash_keys.active_id must be configured.')
             ->assertExitCode(1);
     }
 
     public function test_validate_command_fails_when_hash_key_secret_is_empty(): void
     {
-        config()->set('sp-jwt-auth.hash_keys.items.test-hash.key', '');
+        config()->set('sp-jwt.hash_keys.items.test-hash.key', '');
 
         $this->artisan('sp-jwt:validate')
-            ->expectsOutputToContain('sp-jwt-auth.hash_keys.items.test-hash.key must be a non-empty secret.')
+            ->expectsOutputToContain('sp-jwt.hash_keys.items.test-hash.key must be a non-empty secret.')
             ->assertExitCode(1);
     }
 }

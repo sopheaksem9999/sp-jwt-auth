@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Sopheak\JwtAuth\Signing\JwksFormatter;
 use Sopheak\JwtAuth\Signing\SigningKeyRepository;
 
-Route::get(config('sp-jwt-auth.keys.jwks_route', '/.well-known/sp-jwt-auth/jwks.json'), function (
+Route::get(config('sp-jwt.keys.jwks_route', '/.well-known/sp-jwt-auth/jwks.json'), function (
     SigningKeyRepository $keys,
     JwksFormatter $formatter,
 ) {

@@ -41,7 +41,7 @@ final readonly class EmailVerificationBroker
             'hash_key_id' => $hash['hash_key_id'],
             'metadata' => $metadata,
             'sent_at' => now(),
-            'expires_at' => now()->addMinutes((int) config('sp-jwt-auth.email_verification.ttl_minutes', 60)),
+            'expires_at' => now()->addMinutes((int) config('sp-jwt.email_verification.ttl_minutes', 60)),
         ]);
 
         $dispatch = new EmailVerificationDispatch($id, $id . '.' . $secret, $secret, $user, strtolower(trim($email)), $record);

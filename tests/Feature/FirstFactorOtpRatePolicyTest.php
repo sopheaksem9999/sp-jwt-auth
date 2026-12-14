@@ -22,13 +22,13 @@ final class FirstFactorOtpRatePolicyTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.first_factor_otp.user_model', User::class);
+        $app['config']->set('sp-jwt.first_factor_otp.user_model', User::class);
     }
 
     public function test_direct_broker_calls_share_the_sms_project_quota_across_destinations(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.resend_cooldown_seconds', 0);
-        config()->set('sp-jwt-auth.first_factor_otp.limits.sms_per_project', ['max_attempts' => 2, 'decay_seconds' => 3600]);
+        config()->set('sp-jwt.first_factor_otp.resend_cooldown_seconds', 0);
+        config()->set('sp-jwt.first_factor_otp.limits.sms_per_project', ['max_attempts' => 2, 'decay_seconds' => 3600]);
 
         $broker = app(FirstFactorOtpBroker::class);
         $broker->request(OtpDestination::phone('+85512345671'), 'login', ip: '192.0.2.1');
@@ -47,10 +47,10 @@ final class FirstFactorOtpRatePolicyTest extends TestCase
 
     public function test_send_and_verify_policies_use_independent_windows(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.resend_cooldown_seconds', 0);
-        config()->set('sp-jwt-auth.first_factor_otp.limits.send_per_destination', ['max_attempts' => 1, 'decay_seconds' => 5]);
-        config()->set('sp-jwt-auth.first_factor_otp.limits.send_per_ip', ['max_attempts' => 2, 'decay_seconds' => 60]);
-        config()->set('sp-jwt-auth.first_factor_otp.limits.verify_per_ip', ['max_attempts' => 1, 'decay_seconds' => 120]);
+        config()->set('sp-jwt.first_factor_otp.resend_cooldown_seconds', 0);
+        config()->set('sp-jwt.first_factor_otp.limits.send_per_destination', ['max_attempts' => 1, 'decay_seconds' => 5]);
+        config()->set('sp-jwt.first_factor_otp.limits.send_per_ip', ['max_attempts' => 2, 'decay_seconds' => 60]);
+        config()->set('sp-jwt.first_factor_otp.limits.verify_per_ip', ['max_attempts' => 1, 'decay_seconds' => 120]);
 
         $broker = app(FirstFactorOtpBroker::class);
         $first = $broker->request(OtpDestination::email('one@example.com'), 'login', ip: '192.0.2.10');
@@ -82,7 +82,7 @@ final class FirstFactorOtpRatePolicyTest extends TestCase
 
     public function test_send_per_ip_limit_applies_to_direct_broker_calls(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.limits.send_per_ip', ['max_attempts' => 1, 'decay_seconds' => 45]);
+        config()->set('sp-jwt.first_factor_otp.limits.send_per_ip', ['max_attempts' => 1, 'decay_seconds' => 45]);
 
         $broker = app(FirstFactorOtpBroker::class);
         $broker->request(OtpDestination::email('one@example.com'), 'login', ip: '192.0.2.20');
@@ -99,9 +99,9 @@ final class FirstFactorOtpRatePolicyTest extends TestCase
 
     public function test_send_per_destination_has_its_own_decay_window(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.resend_cooldown_seconds', 0);
-        config()->set('sp-jwt-auth.first_factor_otp.limits.send_per_destination', ['max_attempts' => 1, 'decay_seconds' => 12]);
-        config()->set('sp-jwt-auth.first_factor_otp.limits.decay_minutes', 60);
+        config()->set('sp-jwt.first_factor_otp.resend_cooldown_seconds', 0);
+        config()->set('sp-jwt.first_factor_otp.limits.send_per_destination', ['max_attempts' => 1, 'decay_seconds' => 12]);
+        config()->set('sp-jwt.first_factor_otp.limits.decay_minutes', 60);
 
         $broker = app(FirstFactorOtpBroker::class);
         $destination = OtpDestination::email('window@example.com');
@@ -118,8 +118,8 @@ final class FirstFactorOtpRatePolicyTest extends TestCase
 
     public function test_request_resend_and_resend_by_destination_share_the_sms_quota(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.resend_cooldown_seconds', 0);
-        config()->set('sp-jwt-auth.first_factor_otp.limits.sms_per_project', ['max_attempts' => 3, 'decay_seconds' => 3600]);
+        config()->set('sp-jwt.first_factor_otp.resend_cooldown_seconds', 0);
+        config()->set('sp-jwt.first_factor_otp.limits.sms_per_project', ['max_attempts' => 3, 'decay_seconds' => 3600]);
 
         $broker = app(FirstFactorOtpBroker::class);
         $destination = OtpDestination::phone('+85512345675');
@@ -133,7 +133,7 @@ final class FirstFactorOtpRatePolicyTest extends TestCase
 
     public function test_failed_delivery_releases_sms_quota_for_immediate_retry(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.limits.sms_per_project', ['max_attempts' => 1, 'decay_seconds' => 3600]);
+        config()->set('sp-jwt.first_factor_otp.limits.sms_per_project', ['max_attempts' => 1, 'decay_seconds' => 3600]);
 
         $sender = new class () implements OtpChannelSender {
             public bool $fail = true;
@@ -162,7 +162,7 @@ final class FirstFactorOtpRatePolicyTest extends TestCase
 
     public function test_in_flight_sms_reservation_blocks_a_second_send(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.limits.sms_per_project', ['max_attempts' => 1, 'decay_seconds' => 3600]);
+        config()->set('sp-jwt.first_factor_otp.limits.sms_per_project', ['max_attempts' => 1, 'decay_seconds' => 3600]);
 
         $broker = app(FirstFactorOtpBroker::class);
         $sender = new class ($broker) implements OtpChannelSender {
@@ -190,9 +190,9 @@ final class FirstFactorOtpRatePolicyTest extends TestCase
 
     public function test_legacy_destination_and_verify_limit_values_still_apply(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.resend_cooldown_seconds', 0);
-        config()->set('sp-jwt-auth.first_factor_otp.limits.request_per_destination', 1);
-        config()->set('sp-jwt-auth.first_factor_otp.limits.verify_per_ip', 1);
+        config()->set('sp-jwt.first_factor_otp.resend_cooldown_seconds', 0);
+        config()->set('sp-jwt.first_factor_otp.limits.request_per_destination', 1);
+        config()->set('sp-jwt.first_factor_otp.limits.verify_per_ip', 1);
 
         $broker = app(FirstFactorOtpBroker::class);
         $first = $broker->request(OtpDestination::email('legacy@example.com'), 'login', ip: '192.0.2.30');

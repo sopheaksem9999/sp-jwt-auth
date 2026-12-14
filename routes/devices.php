@@ -24,7 +24,7 @@ $respond = static function (array $extra, TokenPair $pair, int $status) {
     $payload += ['token_type' => 'Bearer', 'expires_in' => $pair->expiresIn()];
 
     return RefreshCookie::attach(
-        response()->json(ResponseEnvelope::wrap($payload, (string) config('sp-jwt-auth.token_endpoints.response_envelope', 'raw')), $status),
+        response()->json(ResponseEnvelope::wrap($payload, (string) config('sp-jwt.token_endpoints.response_envelope', 'raw')), $status),
         $pair,
     );
 };

@@ -35,8 +35,8 @@ final class DeviceModuleTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.devices.enabled', true);
-        $app['config']->set('sp-jwt-auth.token_endpoints.enabled', true);
+        $app['config']->set('sp-jwt.devices.enabled', true);
+        $app['config']->set('sp-jwt.token_endpoints.enabled', true);
     }
 
     private function service(): DeviceService
@@ -80,7 +80,7 @@ final class DeviceModuleTest extends TestCase
 
     public function test_register_endpoint_is_rate_limited_per_ip(): void
     {
-        config()->set('sp-jwt-auth.devices.rate_limit.per_minute', 2);
+        config()->set('sp-jwt.devices.rate_limit.per_minute', 2);
         // The limiter closure reads the config when it runs, so no re-registration is needed.
         $this->postJson('/auth/devices', ['platform' => 'web'])->assertCreated();
         $this->postJson('/auth/devices', ['platform' => 'web'])->assertCreated();
@@ -240,7 +240,7 @@ final class DeviceModuleTest extends TestCase
 
     public function test_required_attestation_fails_closed_without_a_verifier(): void
     {
-        config()->set('sp-jwt-auth.devices.attestation.required', true);
+        config()->set('sp-jwt.devices.attestation.required', true);
 
         $this->postJson('/auth/devices', ['platform' => 'ios', 'attestation' => ['token' => 'x']])->assertUnauthorized();
         self::assertSame(0, Device::query()->count());
@@ -267,7 +267,7 @@ final class DeviceModuleTest extends TestCase
             self::assertTrue(true);
         }
 
-        config()->set('sp-jwt-auth.devices.attestation.required', true);
+        config()->set('sp-jwt.devices.attestation.required', true);
         $this->expectException(AuthenticationException::class);
         $this->service()->register(new DeviceRegistration(platform: 'ios'));
     }
@@ -302,11 +302,11 @@ final class DeviceModuleTest extends TestCase
 
     public function test_validate_reports_required_attestation_without_a_verifier(): void
     {
-        config()->set('sp-jwt-auth.devices.attestation.required', true);
+        config()->set('sp-jwt.devices.attestation.required', true);
 
         $report = app(SetupValidator::class)->report();
 
-        self::assertContains('sp-jwt-auth.devices.attestation.required is true but no AttestationVerifier is bound; device registration will always fail.', $report['errors']);
+        self::assertContains('sp-jwt.devices.attestation.required is true but no AttestationVerifier is bound; device registration will always fail.', $report['errors']);
     }
 
     public function test_device_tables_exist_with_the_expected_unique_constraint(): void

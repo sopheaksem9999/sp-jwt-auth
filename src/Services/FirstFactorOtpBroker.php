@@ -74,11 +74,11 @@ final readonly class FirstFactorOtpBroker
 
         $testCode = $this->testCodeFor($destination);
 
-        $testCode ??= config('sp-jwt-auth.first_factor_otp.test_mode')
-            ? config('sp-jwt-auth.first_factor_otp.test_code')
+        $testCode ??= config('sp-jwt.first_factor_otp.test_mode')
+            ? config('sp-jwt.first_factor_otp.test_code')
             : null;
 
-        $plaintext = is_string($testCode) && $testCode !== '' ? $testCode : $this->generateCode((int) config('sp-jwt-auth.first_factor_otp.digits', 6));
+        $plaintext = is_string($testCode) && $testCode !== '' ? $testCode : $this->generateCode((int) config('sp-jwt.first_factor_otp.digits', 6));
         $hash = $this->hasher->hash($plaintext);
 
         $otp = FirstFactorOtpCode::query()->create([
@@ -90,9 +90,9 @@ final readonly class FirstFactorOtpBroker
             'requested_type' => $requestedType,
             'code_hash' => $hash['hash'],
             'hash_key_id' => $hash['hash_key_id'],
-            'max_attempts' => (int) config('sp-jwt-auth.first_factor_otp.max_attempts', 5),
+            'max_attempts' => (int) config('sp-jwt.first_factor_otp.max_attempts', 5),
             'last_sent_at' => now(),
-            'expires_at' => now()->addMinutes((int) config('sp-jwt-auth.first_factor_otp.ttl_minutes', 5)),
+            'expires_at' => now()->addMinutes((int) config('sp-jwt.first_factor_otp.ttl_minutes', 5)),
         ]);
 
         $dispatch = new OtpDispatch($otp->id, $otp->id, $plaintext, $destination, $otp);
@@ -169,7 +169,7 @@ final readonly class FirstFactorOtpBroker
 
         $this->markDestinationVerified($user, $otp->channel);
 
-        $context = TokenContext::make()->scopes((array) config('sp-jwt-auth.first_factor_otp.default_scopes', ['*']));
+        $context = TokenContext::make()->scopes((array) config('sp-jwt.first_factor_otp.default_scopes', ['*']));
 
         return new FirstFactorVerification($user, $this->jwt->issueTokenPair($user, $context));
     }
@@ -236,7 +236,7 @@ final readonly class FirstFactorOtpBroker
 
     private function assertPurposeAllowed(string $purpose): void
     {
-        $allowed = config('sp-jwt-auth.first_factor_otp.purposes', []);
+        $allowed = config('sp-jwt.first_factor_otp.purposes', []);
 
         if ($allowed !== [] && ! in_array($purpose, $allowed, true)) {
             throw new InvalidArgumentException(sprintf('Purpose [%s] is not allowed.', $purpose));
@@ -245,7 +245,7 @@ final readonly class FirstFactorOtpBroker
 
     private function assertRequestedTypeAllowed(?string $requestedType): void
     {
-        $allowed = config('sp-jwt-auth.first_factor_otp.requested_types', []);
+        $allowed = config('sp-jwt.first_factor_otp.requested_types', []);
 
         if ($requestedType !== null && $allowed !== [] && ! in_array($requestedType, $allowed, true)) {
             throw new InvalidArgumentException(sprintf('Requested type [%s] is not allowed.', $requestedType));
@@ -292,7 +292,7 @@ final readonly class FirstFactorOtpBroker
 
     private function testCodeFor(OtpDestination $destination): ?string
     {
-        $raw = config('sp-jwt-auth.first_factor_otp.test_codes', '');
+        $raw = config('sp-jwt.first_factor_otp.test_codes', '');
 
         if (! is_string($raw) || $raw === '') {
             return null;
@@ -324,7 +324,7 @@ final readonly class FirstFactorOtpBroker
 
     private function cooldownSeconds(): int
     {
-        return (int) config('sp-jwt-auth.first_factor_otp.resend_cooldown_seconds', 60);
+        return (int) config('sp-jwt.first_factor_otp.resend_cooldown_seconds', 60);
     }
 
     private function resolveIp(?string $ip): ?string

@@ -12,7 +12,7 @@ final class PackageBootTest extends TestCase
 {
     public function test_package_registers_config_guard_and_token_service(): void
     {
-        self::assertSame('sp-jwt', config('sp-jwt-auth.driver'));
+        self::assertSame('sp-jwt', config('sp-jwt.driver'));
         self::assertTrue($this->app->bound(JwtTokenService::class));
         self::assertNotNull($this->app->make(AuthFactory::class)->guard('api'));
     }

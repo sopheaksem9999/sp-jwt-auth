@@ -60,7 +60,7 @@ final class CommandPrefixTest extends TestCase
 
         $mcp = json_decode((string) file_get_contents(base_path('.mcp.json')), true, 512, JSON_THROW_ON_ERROR);
 
-        $this->assertSame(['artisan', 'sp-jwt:mcp'], $mcp['mcpServers']['sp-jwt-auth']['args']);
+        $this->assertSame(['artisan', 'sp-jwt:mcp'], $mcp['mcpServers']['sp-jwt']['args']);
     }
 
     public function test_generated_text_does_not_use_old_prefix(): void

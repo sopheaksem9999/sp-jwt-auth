@@ -66,6 +66,6 @@ final class Device extends Model implements Authenticatable
 
     private static function usesUuidKey(): bool
     {
-        return config('sp-jwt-auth.id_type', 'integer') === 'uuid';
+        return config('sp-jwt.id_type', 'integer') === 'uuid';
     }
 }

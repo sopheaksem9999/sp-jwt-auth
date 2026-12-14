@@ -31,8 +31,8 @@ final class TokenExchangeTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.oauth_server.enabled', true);
-        $app['config']->set('sp-jwt-auth.oauth_server.token_exchange.enabled', true);
+        $app['config']->set('sp-jwt.oauth_server.enabled', true);
+        $app['config']->set('sp-jwt.oauth_server.token_exchange.enabled', true);
     }
 
     /** @return array{0: OAuthClient, 1: string}
@@ -90,7 +90,7 @@ final class TokenExchangeTest extends TestCase
 
     public function test_it_is_off_unless_enabled(): void
     {
-        config()->set('sp-jwt-auth.oauth_server.token_exchange.enabled', false);
+        config()->set('sp-jwt.oauth_server.token_exchange.enabled', false);
         [$client, $secret] = $this->client();
         $subject = $this->userToken($client, $secret);
 
@@ -151,10 +151,10 @@ final class TokenExchangeTest extends TestCase
 
     public function test_the_exchanged_token_never_outlives_the_subject(): void
     {
-        config()->set('sp-jwt-auth.oauth_server.access_token_ttl_minutes', 5);
+        config()->set('sp-jwt.oauth_server.access_token_ttl_minutes', 5);
         [$client, $secret] = $this->client();
         $subject = $this->userToken($client, $secret);
-        config()->set('sp-jwt-auth.oauth_server.access_token_ttl_minutes', 60);
+        config()->set('sp-jwt.oauth_server.access_token_ttl_minutes', 60);
 
         $exchanged = $this->exchange($client, $secret, $subject->accessToken, ['scope' => 'invoices.read']);
 
@@ -241,7 +241,7 @@ final class TokenExchangeTest extends TestCase
 
     public function test_the_chain_depth_is_limited(): void
     {
-        config()->set('sp-jwt-auth.oauth_server.token_exchange.max_depth', 2);
+        config()->set('sp-jwt.oauth_server.token_exchange.max_depth', 2);
         [$client, $secret] = $this->client();
         $first = $this->userToken($client, $secret);
 

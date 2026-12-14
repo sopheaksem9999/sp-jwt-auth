@@ -58,7 +58,7 @@ final class ExternalIdentity extends Model
 
                 $json = json_encode($value, JSON_THROW_ON_ERROR);
 
-                return (bool) config('sp-jwt-auth.external_identities.encrypt_provider_tokens', true)
+                return (bool) config('sp-jwt.external_identities.encrypt_provider_tokens', true)
                     ? json_encode(['enc' => Crypt::encryptString($json)], JSON_THROW_ON_ERROR)
                     : $json;
             },

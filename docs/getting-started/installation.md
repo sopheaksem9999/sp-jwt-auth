@@ -58,12 +58,12 @@ SP_JWT_PUBLIC_KEY_PATH=storage/jwt-public-2026-06-primary.pem
 SP_JWT_REFRESH_HASH_KEY=your-random-refresh-hash-secret
 ```
 
-For custom key storage, replace `keys.items` in `config/sp-jwt-auth.php` with explicit inline keys or paths.
+For custom key storage, replace `keys.items` in `config/sp-jwt.php` with explicit inline keys or paths.
 
 ## Publish Config (Optional)
 
 ```bash
-php artisan vendor:publish --tag=sp-jwt-auth-config
+php artisan vendor:publish --tag=sp-jwt-config
 ```
 
 ## Environment

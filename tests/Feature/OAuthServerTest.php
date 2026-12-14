@@ -19,7 +19,7 @@ final class OAuthServerTest extends TestCase
 {
     public function test_oauth_client_secret_is_returned_once_and_hashed_at_rest(): void
     {
-        config()->set('sp-jwt-auth.oauth_server.enabled', true);
+        config()->set('sp-jwt.oauth_server.enabled', true);
 
         $result = app(OAuthClientRepository::class)->createClient(new OAuthClientData(
             name: 'ERP Connector',
@@ -35,7 +35,7 @@ final class OAuthServerTest extends TestCase
 
     public function test_authorization_code_with_pkce_issues_oauth_tokens_and_rejects_code_reuse(): void
     {
-        config()->set('sp-jwt-auth.oauth_server.enabled', true);
+        config()->set('sp-jwt.oauth_server.enabled', true);
         $user = $this->createUser();
         $verifier = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234567890123456789';
         $challenge = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
@@ -86,7 +86,7 @@ final class OAuthServerTest extends TestCase
 
     public function test_client_credentials_token_authenticates_resource_middleware(): void
     {
-        config()->set('sp-jwt-auth.oauth_server.enabled', true);
+        config()->set('sp-jwt.oauth_server.enabled', true);
         Route::middleware(['sp.oauth', 'sp.oauth.scope:invoices.read', 'sp.oauth.client:'])
             ->get('/oauth-protected', fn (): array => [
                 'client' => request()->attributes->get('sp_oauth_principal')->clientId,
@@ -117,7 +117,7 @@ final class OAuthServerTest extends TestCase
 
     private function clientCredentialsFor(OAuthClientData $data): string
     {
-        config()->set('sp-jwt-auth.oauth_server.enabled', true);
+        config()->set('sp-jwt.oauth_server.enabled', true);
         $secret = app(OAuthClientRepository::class)->createClient($data);
 
         return app(OAuthServerService::class)->issueTokenFromRequest(request()->create('/oauth/token', 'POST', [
@@ -130,7 +130,7 @@ final class OAuthServerTest extends TestCase
 
     public function test_client_credentials_token_carries_the_clients_owner(): void
     {
-        config()->set('sp-jwt-auth.oauth_server.owner_claims', true);
+        config()->set('sp-jwt.oauth_server.owner_claims', true);
         $token = $this->clientCredentialsFor(new OAuthClientData(
             name: 'Company 5 integration',
             allowedGrants: ['client_credentials'],
@@ -159,7 +159,7 @@ final class OAuthServerTest extends TestCase
 
     public function test_owner_claims_are_off_by_default_even_for_a_client_with_an_owner(): void
     {
-        $defaults = require __DIR__ . '/../../config/sp-jwt-auth.php';
+        $defaults = require __DIR__ . '/../../config/sp-jwt.php';
         $this->assertFalse($defaults['oauth_server']['owner_claims']);
 
         $token = $this->clientCredentialsFor(new OAuthClientData(
@@ -176,7 +176,7 @@ final class OAuthServerTest extends TestCase
     /** @return array{0: OAuthClient, 1: string} */
     private function pkceClient(bool $confidential): array
     {
-        config()->set('sp-jwt-auth.oauth_server.enabled', true);
+        config()->set('sp-jwt.oauth_server.enabled', true);
 
         $created = app(OAuthClientRepository::class)->createClient(new OAuthClientData(
             name: 'PKCE client',
@@ -209,7 +209,7 @@ final class OAuthServerTest extends TestCase
         // Today's behaviour: a confidential client may skip PKCE.
         $this->assertNotNull($this->authorize($client->id, []));
 
-        config()->set('sp-jwt-auth.oauth_server.pkce_strict', true);
+        config()->set('sp-jwt.oauth_server.pkce_strict', true);
         $this->expectExceptionMessage('OAuth clients must use PKCE.');
         $this->authorize($client->id, []);
     }
@@ -219,14 +219,14 @@ final class OAuthServerTest extends TestCase
         [$client] = $this->pkceClient(false);
         $this->assertNotNull($this->authorize($client->id, ['code_challenge' => 'plain-challenge', 'code_challenge_method' => 'plain']));
 
-        config()->set('sp-jwt-auth.oauth_server.pkce_strict', true);
+        config()->set('sp-jwt.oauth_server.pkce_strict', true);
         $this->expectExceptionMessage('OAuth PKCE code challenge method is invalid.');
         $this->authorize($client->id, ['code_challenge' => 'plain-challenge']);
     }
 
     public function test_strict_pkce_refuses_a_verifier_that_is_too_short_or_has_bad_characters(): void
     {
-        config()->set('sp-jwt-auth.oauth_server.pkce_strict', true);
+        config()->set('sp-jwt.oauth_server.pkce_strict', true);
         [$client] = $this->pkceClient(false);
         $user = $this->createUser();
         $service = app(OAuthServerService::class);

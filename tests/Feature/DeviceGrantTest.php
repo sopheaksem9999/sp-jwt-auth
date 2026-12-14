@@ -35,9 +35,9 @@ final class DeviceGrantTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.oauth_server.enabled', true);
-        $app['config']->set('sp-jwt-auth.oauth_server.device.enabled', true);
-        $app['config']->set('sp-jwt-auth.oauth_server.device.verification_uri', 'https://app.test/device');
+        $app['config']->set('sp-jwt.oauth_server.enabled', true);
+        $app['config']->set('sp-jwt.oauth_server.device.enabled', true);
+        $app['config']->set('sp-jwt.oauth_server.device.verification_uri', 'https://app.test/device');
     }
 
     /** @return array{0: OAuthClient, 1: string|null}
@@ -76,7 +76,7 @@ final class DeviceGrantTest extends TestCase
 
     public function test_it_is_off_unless_enabled(): void
     {
-        config()->set('sp-jwt-auth.oauth_server.device.enabled', false);
+        config()->set('sp-jwt.oauth_server.device.enabled', false);
         [$client] = $this->client();
 
         $this->expectException(OAuthUnsupportedGrantTypeException::class);

@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\Route;
 use Sopheak\JwtAuth\Services\OAuthServerService;
 use Sopheak\JwtAuth\Support\OAuthHttp;
 
-Route::prefix((string) config('sp-jwt-auth.oauth_server.route_prefix', 'oauth'))->group(function (): void {
+Route::prefix((string) config('sp-jwt.oauth_server.route_prefix', 'oauth'))->group(function (): void {
     Route::post('/token', static fn (OAuthServerService $oauth, Request $request) => OAuthHttp::token($oauth, $request));
 
-    if ((bool) config('sp-jwt-auth.oauth_server.device.enabled', false)) {
+    if ((bool) config('sp-jwt.oauth_server.device.enabled', false)) {
         Route::post('/device_authorization', static fn (OAuthServerService $oauth, Request $request) => OAuthHttp::deviceAuthorization($oauth, $request));
     }
 

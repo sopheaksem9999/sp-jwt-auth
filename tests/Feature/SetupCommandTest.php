@@ -26,7 +26,7 @@ final class SetupCommandTest extends TestCase
 
     private function removePublishedScaffolding(): void
     {
-        @unlink(config_path('sp-jwt-auth.php'));
+        @unlink(config_path('sp-jwt.php'));
 
         $published = glob(database_path('migrations/2026_06_11_*.php')) ?: [];
 
@@ -38,7 +38,7 @@ final class SetupCommandTest extends TestCase
     public function test_validate_command_passes_for_configured_client_app(): void
     {
         $this->artisan('sp-jwt:validate')
-            ->expectsOutputToContain('sp-jwt-auth setup looks valid.')
+            ->expectsOutputToContain('sp-jwt setup looks valid.')
             ->assertExitCode(0);
     }
 
@@ -53,12 +53,12 @@ final class SetupCommandTest extends TestCase
 
     public function test_validate_command_fails_when_active_key_has_no_key_material(): void
     {
-        config()->set('sp-jwt-auth.keys.items.test-active', [
+        config()->set('sp-jwt.keys.items.test-active', [
             'state' => 'active',
         ]);
 
         $this->artisan('sp-jwt:validate')
-            ->expectsOutputToContain('sp-jwt-auth.keys.items.test-active must contain signing key material.')
+            ->expectsOutputToContain('sp-jwt.keys.items.test-active must contain signing key material.')
             ->assertExitCode(1);
     }
 
@@ -74,7 +74,7 @@ final class SetupCommandTest extends TestCase
         $this->artisan('sp-jwt:setup', ['--skip-auth-guard' => true])
             ->assertExitCode(0);
 
-        $this->assertFileExists(config_path('sp-jwt-auth.php'));
+        $this->assertFileExists(config_path('sp-jwt.php'));
         $this->assertFileExists(database_path('migrations/2026_06_11_000001_create_sp_jwt_access_tokens_table.php'));
     }
 
@@ -85,7 +85,7 @@ final class SetupCommandTest extends TestCase
             '--skip-migrations' => true,
         ])->assertExitCode(0);
 
-        $this->assertFileExists(config_path('sp-jwt-auth.php'));
+        $this->assertFileExists(config_path('sp-jwt.php'));
         $this->assertFileDoesNotExist(database_path('migrations/2026_06_11_000001_create_sp_jwt_access_tokens_table.php'));
     }
 

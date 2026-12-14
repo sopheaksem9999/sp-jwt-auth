@@ -1,15 +1,17 @@
 ---
 title: "Configuration"
-description: "Configuration reference for core and optional sp-jwt-auth modules."
+description: "Configuration reference for core and optional sp-jwt modules."
 ---
 
 # Configuration
 
-The publishable config file is `config/sp-jwt-auth.php`.
+The publishable config file is `config/sp-jwt.php`.
 
 ```bash
-php artisan vendor:publish --tag=sp-jwt-auth-config
+php artisan vendor:publish --tag=sp-jwt-config
 ```
+
+The config key is `sp-jwt` (`config('sp-jwt.guard')`). An older `config/sp-jwt-auth.php` still works: the `sp-jwt` values win, the legacy values fill gaps, package defaults fill the rest. See the [migration guide](/advanced/migration) to rename it.
 
 ## Core JWT
 

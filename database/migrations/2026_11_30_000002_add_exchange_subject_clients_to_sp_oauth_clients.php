@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 // The clients whose access tokens this client may exchange (RFC 8693). Null or empty means
-// only its own tokens. Unused unless sp-jwt-auth.oauth_server.token_exchange.enabled is true.
+// only its own tokens. Unused unless sp-jwt.oauth_server.token_exchange.enabled is true.
 return new class () extends Migration {
     public function up(): void
     {

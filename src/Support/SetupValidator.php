@@ -19,7 +19,7 @@ final class SetupValidator
     {
         $errors = [];
         $warnings = [];
-        $guard = (string) config('sp-jwt-auth.guard', 'api');
+        $guard = (string) config('sp-jwt.guard', 'api');
         $guardConfig = config(sprintf('auth.guards.%s', $guard));
 
         if (! is_array($guardConfig)) {
@@ -29,8 +29,8 @@ final class SetupValidator
         }
 
         $provider = is_array($guardConfig)
-            ? (string) ($guardConfig['provider'] ?? config('sp-jwt-auth.user_provider', 'users'))
-            : (string) config('sp-jwt-auth.user_provider', 'users');
+            ? (string) ($guardConfig['provider'] ?? config('sp-jwt.user_provider', 'users'))
+            : (string) config('sp-jwt.user_provider', 'users');
 
         if (! is_array(config(sprintf('auth.providers.%s', $provider)))) {
             $errors[] = sprintf('auth.providers.%s must exist for the configured JWT guard.', $provider);
@@ -39,18 +39,18 @@ final class SetupValidator
         $this->validateSigningKey($errors);
         $this->validateHashKey($errors);
 
-        if ((bool) config('sp-jwt-auth.keys.jwks_enabled', true) && ! Route::has('sp-jwt-auth.jwks')) {
+        if ((bool) config('sp-jwt.keys.jwks_enabled', true) && ! Route::has('sp-jwt-auth.jwks')) {
             $warnings[] = 'JWKS is enabled, but the sp-jwt-auth.jwks route was not registered.';
         }
 
         if (DeviceConfig::enabled()) {
             if (DeviceConfig::attestationRequired() && app(AttestationVerifier::class) instanceof NullAttestationVerifier) {
-                $errors[] = 'sp-jwt-auth.devices.attestation.required is true but no AttestationVerifier is bound; device registration will always fail.';
+                $errors[] = 'sp-jwt.devices.attestation.required is true but no AttestationVerifier is bound; device registration will always fail.';
             }
 
             try {
                 if (! Schema::hasTable('sp_jwt_devices')) {
-                    $warnings[] = 'sp-jwt-auth.devices.enabled is true, but the sp_jwt_devices table does not exist; run the migrations.';
+                    $warnings[] = 'sp-jwt.devices.enabled is true, but the sp_jwt_devices table does not exist; run the migrations.';
                 }
             } catch (Throwable) {
                 // No database connection available while validating; skip the table check.
@@ -69,17 +69,17 @@ final class SetupValidator
      */
     private function validateSigningKey(array &$errors): void
     {
-        $activeKid = config('sp-jwt-auth.keys.active_kid');
-        $keys = config('sp-jwt-auth.keys.items');
+        $activeKid = config('sp-jwt.keys.active_kid');
+        $keys = config('sp-jwt.keys.items');
 
         if (! is_string($activeKid) || $activeKid === '') {
-            $errors[] = 'sp-jwt-auth.keys.active_kid must be configured.';
+            $errors[] = 'sp-jwt.keys.active_kid must be configured.';
 
             return;
         }
 
         if (! is_array($keys) || ! array_key_exists($activeKid, $keys)) {
-            $errors[] = sprintf('sp-jwt-auth.keys.items must contain the active kid [%s].', $activeKid);
+            $errors[] = sprintf('sp-jwt.keys.items must contain the active kid [%s].', $activeKid);
 
             return;
         }
@@ -87,7 +87,7 @@ final class SetupValidator
         $key = $keys[$activeKid];
 
         if (! is_array($key) || ! $this->hasSigningMaterial($key, 'private_key') || ! $this->hasSigningMaterial($key, 'public_key')) {
-            $errors[] = sprintf('sp-jwt-auth.keys.items.%s must contain signing key material.', $activeKid);
+            $errors[] = sprintf('sp-jwt.keys.items.%s must contain signing key material.', $activeKid);
         }
     }
 
@@ -111,17 +111,17 @@ final class SetupValidator
      */
     private function validateHashKey(array &$errors): void
     {
-        $activeId = config('sp-jwt-auth.hash_keys.active_id');
-        $keys = config('sp-jwt-auth.hash_keys.items');
+        $activeId = config('sp-jwt.hash_keys.active_id');
+        $keys = config('sp-jwt.hash_keys.items');
 
         if (! is_string($activeId) || $activeId === '') {
-            $errors[] = 'sp-jwt-auth.hash_keys.active_id must be configured.';
+            $errors[] = 'sp-jwt.hash_keys.active_id must be configured.';
 
             return;
         }
 
         if (! is_array($keys) || ! isset($keys[$activeId]) || ! is_array($keys[$activeId])) {
-            $errors[] = sprintf('sp-jwt-auth.hash_keys.items must contain the active hash key [%s].', $activeId);
+            $errors[] = sprintf('sp-jwt.hash_keys.items must contain the active hash key [%s].', $activeId);
 
             return;
         }
@@ -129,7 +129,7 @@ final class SetupValidator
         $key = $keys[$activeId]['key'] ?? null;
 
         if (! is_string($key) || $key === '') {
-            $errors[] = sprintf('sp-jwt-auth.hash_keys.items.%s.key must be a non-empty secret.', $activeId);
+            $errors[] = sprintf('sp-jwt.hash_keys.items.%s.key must be a non-empty secret.', $activeId);
         }
     }
 }

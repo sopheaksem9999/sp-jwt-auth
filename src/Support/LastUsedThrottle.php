@@ -14,7 +14,7 @@ final class LastUsedThrottle
      */
     public static function due(?CarbonInterface $lastUsedAt): bool
     {
-        $interval = (int) config('sp-jwt-auth.last_used_interval_minutes', 0);
+        $interval = (int) config('sp-jwt.last_used_interval_minutes', 0);
 
         return $interval <= 0
             || ! $lastUsedAt instanceof CarbonInterface

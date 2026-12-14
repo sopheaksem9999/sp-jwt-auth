@@ -114,11 +114,11 @@ final class SmsOtpSender implements OtpChannelSender
     public function send(OtpDispatch $dispatch): void
     {
         $message = OtpMessageFormatter::format(
-            config('sp-jwt-auth.first_factor_otp.message_template.sms'),
+            config('sp-jwt.first_factor_otp.message_template.sms'),
             [
                 'app' => config('app.name'),
                 'code' => $dispatch->plaintextCode,
-                'ttl' => config('sp-jwt-auth.first_factor_otp.ttl_minutes'),
+                'ttl' => config('sp-jwt.first_factor_otp.ttl_minutes'),
             ],
         );
 
@@ -193,7 +193,7 @@ The plaintext code is never returned by an endpoint. `request`, `resend`, and `r
 
 ### Independent rate-limit policies
 
-Set policies in the published `config/sp-jwt-auth.php` to use different windows. Each policy is optional. When omitted, `request_per_destination`, `request_per_ip`, `verify_per_ip`, and `decay_minutes` retain their legacy behavior. The project SMS quota is disabled until configured.
+Set policies in the published `config/sp-jwt.php` to use different windows. Each policy is optional. When omitted, `request_per_destination`, `request_per_ip`, `verify_per_ip`, and `decay_minutes` retain their legacy behavior. The project SMS quota is disabled until configured.
 
 ```php
 'limits' => [

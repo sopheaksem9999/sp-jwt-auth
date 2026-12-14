@@ -24,10 +24,10 @@ final class BoostCommandTest extends TestCase
 
     private function removeBoostScaffolding(): void
     {
-        @unlink(base_path('guidelines/sp-jwt-auth.md'));
+        @unlink(base_path('guidelines/sp-jwt.md'));
         @rmdir(base_path('guidelines'));
-        @unlink(base_path('.agents/skills/sp-jwt-auth/SKILL.md'));
-        @rmdir(base_path('.agents/skills/sp-jwt-auth'));
+        @unlink(base_path('.agents/skills/sp-jwt/SKILL.md'));
+        @rmdir(base_path('.agents/skills/sp-jwt'));
         @rmdir(base_path('.agents/skills'));
         @rmdir(base_path('.agents'));
         @unlink(base_path('boost.json'));
@@ -40,7 +40,7 @@ final class BoostCommandTest extends TestCase
 
         $mcp = json_decode((string) file_get_contents(base_path('.mcp.json')), true, 512, JSON_THROW_ON_ERROR);
 
-        $this->assertSame('sp-jwt:mcp', $mcp['mcpServers']['sp-jwt-auth']['args'][1]);
+        $this->assertSame('sp-jwt:mcp', $mcp['mcpServers']['sp-jwt']['args'][1]);
     }
 
     public function test_boost_command_merges_mcp_json_preserving_existing_servers(): void
@@ -56,8 +56,8 @@ final class BoostCommandTest extends TestCase
         $mcp = json_decode((string) file_get_contents(base_path('.mcp.json')), true, 512, JSON_THROW_ON_ERROR);
 
         $this->assertArrayHasKey('boost', $mcp['mcpServers']);
-        $this->assertSame('stdio', $mcp['mcpServers']['sp-jwt-auth']['type']);
-        $this->assertSame(['artisan', 'sp-jwt:mcp'], $mcp['mcpServers']['sp-jwt-auth']['args']);
+        $this->assertSame('stdio', $mcp['mcpServers']['sp-jwt']['type']);
+        $this->assertSame(['artisan', 'sp-jwt:mcp'], $mcp['mcpServers']['sp-jwt']['args']);
     }
 
     public function test_boost_command_is_idempotent(): void
@@ -67,14 +67,14 @@ final class BoostCommandTest extends TestCase
 
         $mcp = json_decode((string) file_get_contents(base_path('.mcp.json')), true, 512, JSON_THROW_ON_ERROR);
 
-        $this->assertSame('sp-jwt:mcp', $mcp['mcpServers']['sp-jwt-auth']['args'][1]);
+        $this->assertSame('sp-jwt:mcp', $mcp['mcpServers']['sp-jwt']['args'][1]);
     }
 
     public function test_boost_command_does_not_install_skill_or_rules(): void
     {
         $this->artisan('sp-jwt:boost')->assertExitCode(0);
 
-        $this->assertFileDoesNotExist(base_path('.agents/skills/sp-jwt-auth/SKILL.md'));
-        $this->assertFileDoesNotExist(base_path('.agents/rules/sp-jwt-auth.md'));
+        $this->assertFileDoesNotExist(base_path('.agents/skills/sp-jwt/SKILL.md'));
+        $this->assertFileDoesNotExist(base_path('.agents/rules/sp-jwt.md'));
     }
 }

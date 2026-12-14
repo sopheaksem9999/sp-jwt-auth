@@ -15,7 +15,7 @@ final class JwksCommand extends Command
     /** Deprecated alias kept for backward compatibility. */
     protected $aliases = ['sp-jwt-auth:jwks'];
 
-    protected $description = 'Print or write the sp-jwt-auth public JWKS document.';
+    protected $description = 'Print or write the sp-jwt public JWKS document.';
 
     public function handle(SigningKeyRepository $keys, JwksFormatter $formatter): int
     {

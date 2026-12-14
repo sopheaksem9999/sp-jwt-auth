@@ -24,11 +24,11 @@
     "optional_modules": [
         {
             "name": "api-keys",
-            "note": "API key authentication. Enable the AuthenticateApiKey middleware and sp-jwt-auth.api_keys.enabled config."
+            "note": "API key authentication. Enable the AuthenticateApiKey middleware and sp-jwt.api_keys.enabled config."
         },
         {
             "name": "first-factor-otp",
-            "note": "First-factor OTP sign-in/sign-up via SMS or email. Enable sp-jwt-auth.first_factor_otp.enabled and implement the FirstFactorUserResolver contract. Bind OtpChannelSender to deliver codes, or OtpDeliveryAwareSender to also report delivery success/failure (a failure deletes the challenge and returns 502)."
+            "note": "First-factor OTP sign-in/sign-up via SMS or email. Enable sp-jwt.first_factor_otp.enabled and implement the FirstFactorUserResolver contract. Bind OtpChannelSender to deliver codes, or OtpDeliveryAwareSender to also report delivery success/failure (a failure deletes the challenge and returns 502)."
         },
         {
             "name": "oauth",
@@ -40,7 +40,7 @@
         },
         {
             "name": "mfa",
-            "note": "Multi-factor and OTP challenges. Enable sp-jwt-auth.mfa.enabled / sp-jwt-auth.otp.enabled config."
+            "note": "Multi-factor and OTP challenges. Enable sp-jwt.mfa.enabled / sp-jwt.otp.enabled config."
         }
     ],
     "required_env": [

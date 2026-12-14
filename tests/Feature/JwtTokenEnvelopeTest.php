@@ -16,8 +16,8 @@ final class JwtTokenEnvelopeTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.token_endpoints.enabled', true);
-        $app['config']->set('sp-jwt-auth.token_endpoints.response_envelope', 'laravel');
+        $app['config']->set('sp-jwt.token_endpoints.enabled', true);
+        $app['config']->set('sp-jwt.token_endpoints.response_envelope', 'laravel');
     }
 
     public function test_refresh_endpoint_wraps_pair_in_data(): void

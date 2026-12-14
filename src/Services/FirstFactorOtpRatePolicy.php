@@ -89,15 +89,15 @@ final readonly class FirstFactorOtpRatePolicy
     {
         return $this->configuredLimit($name, $key) ?? [
             'key' => 'sp-jwt-ffotp:' . $key,
-            'max' => (int) config('sp-jwt-auth.first_factor_otp.limits.' . $legacyName, $legacyDefault),
-            'decay' => (int) config('sp-jwt-auth.first_factor_otp.limits.decay_minutes', 60) * 60,
+            'max' => (int) config('sp-jwt.first_factor_otp.limits.' . $legacyName, $legacyDefault),
+            'decay' => (int) config('sp-jwt.first_factor_otp.limits.decay_minutes', 60) * 60,
         ];
     }
 
     /** @return array{key: string, max: int, decay: int}|null */
     private function configuredLimit(string $name, string $key): ?array
     {
-        $policy = config('sp-jwt-auth.first_factor_otp.limits.' . $name);
+        $policy = config('sp-jwt.first_factor_otp.limits.' . $name);
 
         if (! is_array($policy)) {
             return null;

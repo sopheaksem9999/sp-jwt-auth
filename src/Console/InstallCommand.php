@@ -13,12 +13,12 @@ final class InstallCommand extends Command
     /** Deprecated alias kept for backward compatibility. */
     protected $aliases = ['sp-jwt-auth:install'];
 
-    protected $description = 'Publish sp-jwt-auth configuration and migrations.';
+    protected $description = 'Publish sp-jwt configuration and migrations.';
 
     public function handle(): int
     {
-        $this->call('vendor:publish', ['--tag' => 'sp-jwt-auth-config']);
-        $this->call('vendor:publish', ['--tag' => 'sp-jwt-auth-migrations']);
+        $this->call('vendor:publish', ['--tag' => 'sp-jwt-config']);
+        $this->call('vendor:publish', ['--tag' => 'sp-jwt-migrations']);
 
         if ($this->option('keys')) {
             $this->call('sp-jwt:keys', ['--generate' => true]);

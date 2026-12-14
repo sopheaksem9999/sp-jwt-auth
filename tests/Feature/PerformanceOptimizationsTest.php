@@ -61,7 +61,7 @@ final class PerformanceOptimizationsTest extends TestCase
         mkdir($dir);
         file_put_contents($dir . '/priv.pem', self::privateKey());
         file_put_contents($dir . '/pub.pem', self::publicKey());
-        config()->set('sp-jwt-auth.keys.items.file-key', [
+        config()->set('sp-jwt.keys.items.file-key', [
             'state' => 'active',
             'private_key_path' => $dir . '/priv.pem',
             'public_key_path' => $dir . '/pub.pem',
@@ -89,8 +89,8 @@ final class PerformanceOptimizationsTest extends TestCase
         $repo = new HashKeyRepository();
         self::assertSame($repo->find('test-hash'), $repo->find('test-hash'));
 
-        config()->set('sp-jwt-auth.hash_keys.items.other', ['state' => 'active', 'key' => 'other-key-other-key-other-key-00']);
-        config()->set('sp-jwt-auth.hash_keys.active_id', 'other');
+        config()->set('sp-jwt.hash_keys.items.other', ['state' => 'active', 'key' => 'other-key-other-key-other-key-00']);
+        config()->set('sp-jwt.hash_keys.active_id', 'other');
         self::assertSame('other', $repo->active()->id);
 
         $before = $repo->find('test-hash');
@@ -102,7 +102,7 @@ final class PerformanceOptimizationsTest extends TestCase
     {
         self::assertTrue(LastUsedThrottle::due(now()), 'interval 0 writes every time');
 
-        config()->set('sp-jwt-auth.last_used_interval_minutes', 5);
+        config()->set('sp-jwt.last_used_interval_minutes', 5);
         self::assertTrue(LastUsedThrottle::due(null));
         self::assertFalse(LastUsedThrottle::due(now()->subMinutes(2)));
         self::assertTrue(LastUsedThrottle::due(now()->subMinutes(6)));
@@ -110,7 +110,7 @@ final class PerformanceOptimizationsTest extends TestCase
 
     public function test_last_used_is_throttled_for_api_keys_and_event_still_fires(): void
     {
-        config()->set('sp-jwt-auth.last_used_interval_minutes', 5);
+        config()->set('sp-jwt.last_used_interval_minutes', 5);
         $service = app(ApiKeyService::class);
         $key = $service->createApiKey(new ApiKeyContext(ownerType: 'tenant', ownerId: '1', name: 'k'));
 
@@ -128,7 +128,7 @@ final class PerformanceOptimizationsTest extends TestCase
 
     public function test_rate_policy_locks_only_the_limit_keys_and_releases_on_failure(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.limits.request_per_destination', 1);
+        config()->set('sp-jwt.first_factor_otp.limits.request_per_destination', 1);
         $policy = app(FirstFactorOtpRatePolicy::class);
 
         $policy->reserveSend(OtpDestination::email('a@example.com'), '10.0.0.1');
@@ -250,10 +250,10 @@ final class PerformanceOptimizationsTest extends TestCase
 
     public function test_failed_first_factor_attempt_does_not_reselect_the_code(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.enabled', true);
-        config()->set('sp-jwt-auth.first_factor_otp.test_mode', true);
-        config()->set('sp-jwt-auth.first_factor_otp.test_code', '424242');
-        config()->set('sp-jwt-auth.first_factor_otp.limits.verify_per_ip', 100);
+        config()->set('sp-jwt.first_factor_otp.enabled', true);
+        config()->set('sp-jwt.first_factor_otp.test_mode', true);
+        config()->set('sp-jwt.first_factor_otp.test_code', '424242');
+        config()->set('sp-jwt.first_factor_otp.limits.verify_per_ip', 100);
 
         $user = $this->createUser();
         $this->app->instance(FirstFactorUserResolver::class, new readonly class ($user) implements FirstFactorUserResolver {

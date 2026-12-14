@@ -44,7 +44,7 @@ final readonly class McpServer
             'initialize' => $this->response($id, [
                 'protocolVersion' => self::PROTOCOL_VERSION,
                 'capabilities' => ['tools' => ['listChanged' => false]],
-                'serverInfo' => ['name' => 'sp-jwt-auth', 'version' => $this->version()],
+                'serverInfo' => ['name' => 'sp-jwt', 'version' => $this->version()],
             ]),
             'ping' => $this->response($id, []),
             'tools/list' => $this->response($id, ['tools' => $this->tools()]),
@@ -87,7 +87,7 @@ final readonly class McpServer
         return [
             [
                 'name' => 'validate',
-                'description' => 'Validate the client sp-jwt-auth setup. Returns {"status":"ok"|"error","errors":[...],"warnings":[...]}.',
+                'description' => 'Validate the client sp-jwt setup. Returns {"status":"ok"|"error","errors":[...],"warnings":[...]}.',
                 'inputSchema' => ['type' => 'object', 'properties' => [], 'additionalProperties' => false],
             ],
             [
@@ -97,7 +97,7 @@ final readonly class McpServer
             ],
             [
                 'name' => 'config',
-                'description' => 'Return safe (non-secret) sp-jwt-auth configuration values.',
+                'description' => 'Return safe (non-secret) sp-jwt configuration values.',
                 'inputSchema' => ['type' => 'object', 'properties' => [], 'additionalProperties' => false],
             ],
         ];
@@ -109,20 +109,20 @@ final readonly class McpServer
     private function safeConfig(): array
     {
         return [
-            'guard' => config('sp-jwt-auth.guard'),
-            'driver' => config('sp-jwt-auth.driver'),
-            'user_provider' => config('sp-jwt-auth.user_provider'),
-            'issuer' => config('sp-jwt-auth.issuer'),
-            'audience' => config('sp-jwt-auth.audience'),
-            'algorithm' => config('sp-jwt-auth.algorithm'),
-            'access_ttl_minutes' => config('sp-jwt-auth.access_ttl_minutes'),
-            'refresh_ttl_days' => config('sp-jwt-auth.refresh_ttl_days'),
-            'active_kid' => config('sp-jwt-auth.keys.active_kid'),
-            'jwks_enabled' => config('sp-jwt-auth.keys.jwks_enabled'),
-            'jwks_route' => config('sp-jwt-auth.keys.jwks_route'),
-            'mfa_enabled' => config('sp-jwt-auth.mfa.enabled'),
-            'otp_enabled' => config('sp-jwt-auth.otp.enabled'),
-            'email_verification_enabled' => config('sp-jwt-auth.email_verification.enabled'),
+            'guard' => config('sp-jwt.guard'),
+            'driver' => config('sp-jwt.driver'),
+            'user_provider' => config('sp-jwt.user_provider'),
+            'issuer' => config('sp-jwt.issuer'),
+            'audience' => config('sp-jwt.audience'),
+            'algorithm' => config('sp-jwt.algorithm'),
+            'access_ttl_minutes' => config('sp-jwt.access_ttl_minutes'),
+            'refresh_ttl_days' => config('sp-jwt.refresh_ttl_days'),
+            'active_kid' => config('sp-jwt.keys.active_kid'),
+            'jwks_enabled' => config('sp-jwt.keys.jwks_enabled'),
+            'jwks_route' => config('sp-jwt.keys.jwks_route'),
+            'mfa_enabled' => config('sp-jwt.mfa.enabled'),
+            'otp_enabled' => config('sp-jwt.otp.enabled'),
+            'email_verification_enabled' => config('sp-jwt.email_verification.enabled'),
         ];
     }
 

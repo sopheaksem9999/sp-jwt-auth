@@ -10,7 +10,7 @@ final class UserIdColumn
 {
     public static function apply(Blueprint $table, string $name = 'user_id', bool $nullable = false): void
     {
-        $column = config('sp-jwt-auth.id_type', 'integer') === 'uuid'
+        $column = config('sp-jwt.id_type', 'integer') === 'uuid'
             ? $table->uuid($name)
             : $table->unsignedBigInteger($name);
 

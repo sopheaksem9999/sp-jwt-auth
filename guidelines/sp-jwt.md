@@ -1,4 +1,4 @@
-# sp-jwt-auth Guidelines
+# sp-jwt Guidelines
 
 Guidelines for agents working with applications that use `sopheak/sp-jwt-auth`.
 

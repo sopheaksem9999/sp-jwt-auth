@@ -39,7 +39,7 @@ final class ExternalIdentityTest extends TestCase
 
     public function test_external_identity_store_can_keep_provider_tokens_when_enabled(): void
     {
-        config()->set('sp-jwt-auth.external_identities.store_provider_tokens', true);
+        config()->set('sp-jwt.external_identities.store_provider_tokens', true);
         $user = $this->createUser();
 
         $row = app(ExternalIdentityStore::class)->store(new ExternalIdentity(

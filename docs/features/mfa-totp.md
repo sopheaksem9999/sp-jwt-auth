@@ -24,7 +24,7 @@ php -r "echo 'base64:'.base64_encode(random_bytes(32)).PHP_EOL;"
 
 The secret of every authenticator is encrypted with this key. `APP_KEY` is deliberately **not** a fallback: a leaked `APP_KEY` must not also unlock every authenticator. Without the key the broker refuses to run. Run `php artisan migrate` (the tables are always created and stay empty until you enable TOTP).
 
-Other options under `sp-jwt-auth.mfa.totp`: `digits` (6), `period` (30), `window` (1 step either side for clock drift), `max_attempts` (5), `lockout_minutes` (15), `recovery_codes` (10).
+Other options under `sp-jwt.mfa.totp`: `digits` (6), `period` (30), `window` (1 step either side for clock drift), `max_attempts` (5), `lockout_minutes` (15), `recovery_codes` (10).
 
 ## Enrol and confirm
 

@@ -54,7 +54,7 @@ final class McpCommandTest extends TestCase
         $validate = json_decode($lines[1], true, 512, JSON_THROW_ON_ERROR);
 
         $this->assertSame(1, $initialize['id']);
-        $this->assertSame('sp-jwt-auth', $initialize['result']['serverInfo']['name']);
+        $this->assertSame('sp-jwt', $initialize['result']['serverInfo']['name']);
         $this->assertSame(2, $validate['id']);
         $this->assertSame('ok', json_decode($validate['result']['content'][0]['text'], true)['status']);
     }

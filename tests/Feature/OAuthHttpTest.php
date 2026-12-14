@@ -18,7 +18,7 @@ final class OAuthHttpTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.oauth_server.enabled', true);
+        $app['config']->set('sp-jwt.oauth_server.enabled', true);
     }
 
     /** @return array{0: string, 1: string} */
@@ -131,7 +131,7 @@ final class OAuthHttpTest extends TestCase
 
     public function test_legacy_responses_flag_restores_old_introspection_shape(): void
     {
-        config()->set('sp-jwt-auth.oauth_server.legacy_responses', true);
+        config()->set('sp-jwt.oauth_server.legacy_responses', true);
         [$id, $secret] = $this->client();
         $token = $this->issue($id, $secret)['access_token'];
 

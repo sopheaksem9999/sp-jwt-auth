@@ -17,8 +17,8 @@ final class CustomGuardRevokeRouteTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.token_endpoints.enabled', true);
-        $app['config']->set('sp-jwt-auth.guard', 'jwt');
+        $app['config']->set('sp-jwt.token_endpoints.enabled', true);
+        $app['config']->set('sp-jwt.guard', 'jwt');
         $app['config']->set('auth.guards.jwt', ['driver' => 'sp-jwt', 'provider' => 'users']);
         $app['config']->set('auth.guards.api', null);
         $app['config']->set('auth.providers.users.model', User::class);

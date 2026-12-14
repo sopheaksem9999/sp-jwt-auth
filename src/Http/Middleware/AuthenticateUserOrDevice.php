@@ -17,7 +17,7 @@ final readonly class AuthenticateUserOrDevice
 
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user((string) config('sp-jwt-auth.guard', 'api')) !== null) {
+        if ($request->user((string) config('sp-jwt.guard', 'api')) !== null) {
             return $next($request);
         }
 

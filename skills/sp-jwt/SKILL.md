@@ -1,12 +1,12 @@
 ---
-name: sp-jwt-auth
-description: 'ACTIVATE when the user works on authentication in a Laravel app using sopheak/sp-jwt-auth. Includes JWT access tokens, rotating refresh tokens, bearer token auth, the sp-jwt guard, token issuance or validation, token scope checks, API keys, JWKS, key generation/rotation, or setup/validation of the sp-jwt-auth package (sp-jwt:setup, sp-jwt:validate, sp-jwt:keys, sp-jwt:jwks, sp-jwt:boost, sp-jwt:agent). Also activate when the user mentions sp-jwt, JWT auth, bearer tokens, refresh token rotation, HasJwtTokens, SP_JWT_REFRESH_HASH_KEY, or config/sp-jwt-auth.php. Do NOT activate for Laravel Fortify (session auth), Passport (OAuth2 tokens), Sanctum (personal access tokens), or Socialite (OAuth social login).'
+name: sp-jwt
+description: 'ACTIVATE when the user works on authentication in a Laravel app using sopheak/sp-jwt-auth. Includes JWT access tokens, rotating refresh tokens, bearer token auth, the sp-jwt guard, token issuance or validation, token scope checks, API keys, JWKS, key generation/rotation, or setup/validation of the sp-jwt package (sp-jwt:setup, sp-jwt:validate, sp-jwt:keys, sp-jwt:jwks, sp-jwt:boost, sp-jwt:agent). Also activate when the user mentions sp-jwt, JWT auth, bearer tokens, refresh token rotation, HasJwtTokens, SP_JWT_REFRESH_HASH_KEY, or config/sp-jwt.php. Do NOT activate for Laravel Fortify (session auth), Passport (OAuth2 tokens), Sanctum (personal access tokens), or Socialite (OAuth social login).'
 license: MIT
 metadata:
   author: sopheak
 ---
 
-# sp-jwt-auth
+# sp-jwt
 
 First-party JWT access and rotating refresh token authentication for Laravel applications (Laravel 12/13, PHP 8.3+).
 
@@ -14,7 +14,7 @@ First-party JWT access and rotating refresh token authentication for Laravel app
 
 - Client installation guide: `vendor/sopheak/sp-jwt-auth/docs/client-install.md`
 - Agent manifest: `vendor/sopheak/sp-jwt-auth/boot.json`
-- Agent guidelines: `vendor/sopheak/sp-jwt-auth/guidelines/sp-jwt-auth.md`
+- Agent guidelines: `vendor/sopheak/sp-jwt-auth/guidelines/sp-jwt.md`
 - Full docs: `vendor/sopheak/sp-jwt-auth/docs/` (or the published docs site referenced in the package README)
 
 ## Client SDKs
@@ -61,14 +61,14 @@ First-party JWT access and rotating refresh token authentication for Laravel app
 ### Wire AI tooling (Laravel Boost)
 
 ```
-- [ ] php artisan sp-jwt:boost  (merges the sp-jwt-auth MCP server into .mcp.json + validates setup)
+- [ ] php artisan sp-jwt:boost  (merges the sp-jwt MCP server into .mcp.json + validates setup)
 - [ ] php artisan sp-jwt:agent  (installs the agent skill into .agents/skills/ and rules into .agents/rules/)
-- [ ] Use the sp-jwt-auth MCP tools: validate, jwks, config
+- [ ] Use the sp-jwt MCP tools: validate, jwks, config
 ```
 
 ## Key configuration
 
-- `config/sp-jwt-auth.php` — all settings; published by setup.
+- `config/sp-jwt.php` — all settings; published by setup.
 - `.env` — `SP_JWT_REFRESH_HASH_KEY` (required secret, 64 hex chars); optional `SP_JWT_ACTIVE_KID`, `SP_JWT_GUARD`, TTLs.
 - `auth.guards.api.driver` must be `sp-jwt`.
 
@@ -82,7 +82,7 @@ First-party JWT access and rotating refresh token authentication for Laravel app
 | `php artisan sp-jwt:keys --generate [--pem]` | Generate/rotate signing keys |
 | `php artisan sp-jwt:jwks [--pretty]` | Print public JWKS |
 | `php artisan sp-jwt:prune` | Prune expired/revoked tokens |
-| `php artisan sp-jwt:boost` | Merge sp-jwt-auth MCP server into .mcp.json + validate |
+| `php artisan sp-jwt:boost` | Merge sp-jwt MCP server into .mcp.json + validate |
 | `php artisan sp-jwt:agent` | Install agent skill/rules/MCP on demand |
 | `php artisan sp-jwt:mcp` | MCP stdio server (validate/jwks/config tools) |
 

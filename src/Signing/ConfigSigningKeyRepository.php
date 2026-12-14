@@ -13,7 +13,7 @@ final class ConfigSigningKeyRepository implements SigningKeyRepository
 
     public function active(): SigningKey
     {
-        $kid = (string) config('sp-jwt-auth.keys.active_kid');
+        $kid = (string) config('sp-jwt.keys.active_kid');
 
         if ($kid === '') {
             throw new RuntimeException('No active JWT key id is configured.');
@@ -44,7 +44,7 @@ final class ConfigSigningKeyRepository implements SigningKeyRepository
      */
     public function publicKeys(bool $activeOnly = false): array
     {
-        $items = config('sp-jwt-auth.keys.items', []);
+        $items = config('sp-jwt.keys.items', []);
         $keys = [];
 
         foreach (is_array($items) ? $items : [] as $kid => $item) {
@@ -77,7 +77,7 @@ final class ConfigSigningKeyRepository implements SigningKeyRepository
 
     private function load(string $kid): SigningKey
     {
-        $item = config('sp-jwt-auth.keys.items.' . $kid);
+        $item = config('sp-jwt.keys.items.' . $kid);
 
         if (! is_array($item)) {
             throw new RuntimeException(sprintf('JWT key [%s] is not configured.', $kid));
@@ -99,7 +99,7 @@ final class ConfigSigningKeyRepository implements SigningKeyRepository
 
         return new SigningKey(
             $kid,
-            (string) config('sp-jwt-auth.algorithm', 'RS256'),
+            (string) config('sp-jwt.algorithm', 'RS256'),
             is_string($privateKey) ? $privateKey : null,
             $publicKey,
             $state,
@@ -114,13 +114,13 @@ final class ConfigSigningKeyRepository implements SigningKeyRepository
      */
     private function stateFor(string $kid, array $item): string
     {
-        if (in_array($kid, (array) config('sp-jwt-auth.keys.compromised_kids', []), true)) {
+        if (in_array($kid, (array) config('sp-jwt.keys.compromised_kids', []), true)) {
             return 'compromised';
         }
 
         $state = (string) ($item['state'] ?? 'active');
 
-        if ($state === 'active' && in_array($kid, (array) config('sp-jwt-auth.keys.previous_kids', []), true)) {
+        if ($state === 'active' && in_array($kid, (array) config('sp-jwt.keys.previous_kids', []), true)) {
             return 'previous';
         }
 

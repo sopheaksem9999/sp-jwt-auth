@@ -19,8 +19,8 @@ final class FirstFactorOtpHttpTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.first_factor_otp.enabled', true);
-        $app['config']->set('sp-jwt-auth.first_factor_otp.resend_cooldown_seconds', 0); // Deviation G
+        $app['config']->set('sp-jwt.first_factor_otp.enabled', true);
+        $app['config']->set('sp-jwt.first_factor_otp.resend_cooldown_seconds', 0); // Deviation G
     }
 
     private function bindResolver(User $user): void
@@ -70,8 +70,8 @@ final class FirstFactorOtpHttpTest extends TestCase
 
     public function test_verify_endpoint_returns_token_pair(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_mode', true);
-        config()->set('sp-jwt-auth.first_factor_otp.test_code', '424242');
+        config()->set('sp-jwt.first_factor_otp.test_mode', true);
+        config()->set('sp-jwt.first_factor_otp.test_code', '424242');
 
         $this->bindResolver($this->createUser());
 
@@ -92,9 +92,9 @@ final class FirstFactorOtpHttpTest extends TestCase
 
     public function test_verify_endpoint_sets_the_refresh_cookie_in_cookie_mode(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_mode', true);
-        config()->set('sp-jwt-auth.first_factor_otp.test_code', '424242');
-        config()->set('sp-jwt-auth.token_endpoints.refresh_transport', 'cookie');
+        config()->set('sp-jwt.first_factor_otp.test_mode', true);
+        config()->set('sp-jwt.first_factor_otp.test_code', '424242');
+        config()->set('sp-jwt.token_endpoints.refresh_transport', 'cookie');
         $this->bindResolver($this->createUser());
 
         $request = $this->postJson('/otp/request', ['destination' => 'user@example.com', 'channel' => 'email', 'purpose' => 'login']);
@@ -110,7 +110,7 @@ final class FirstFactorOtpHttpTest extends TestCase
     {
         $this->bindResolver($this->createUser());
 
-        config()->set('sp-jwt-auth.first_factor_otp.limits.request_per_destination', 2);
+        config()->set('sp-jwt.first_factor_otp.limits.request_per_destination', 2);
 
         $payload = ['destination' => 'ratelimit@example.com', 'channel' => 'email', 'purpose' => 'login']; // Deviation I
 
@@ -123,7 +123,7 @@ final class FirstFactorOtpHttpTest extends TestCase
     public function test_http_requests_share_the_sms_quota_with_direct_broker_calls(): void
     {
         $this->bindResolver($this->createUser());
-        config()->set('sp-jwt-auth.first_factor_otp.limits.sms_per_project', ['max_attempts' => 1, 'decay_seconds' => 3600]);
+        config()->set('sp-jwt.first_factor_otp.limits.sms_per_project', ['max_attempts' => 1, 'decay_seconds' => 3600]);
 
         app(FirstFactorOtpBroker::class)->request(OtpDestination::phone('+85512345670'), 'login', ip: '192.0.2.40');
 
@@ -144,7 +144,7 @@ final class FirstFactorOtpHttpTest extends TestCase
     {
         $this->bindResolver($this->createUser());
 
-        config()->set('sp-jwt-auth.first_factor_otp.purposes', ['login']);
+        config()->set('sp-jwt.first_factor_otp.purposes', ['login']);
 
         $this->postJson('/otp/request', [
             'destination' => 'user@example.com',
@@ -155,8 +155,8 @@ final class FirstFactorOtpHttpTest extends TestCase
 
     public function test_verify_endpoint_rejects_mismatched_destination_with_422(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_mode', true);
-        config()->set('sp-jwt-auth.first_factor_otp.test_code', '424242');
+        config()->set('sp-jwt.first_factor_otp.test_mode', true);
+        config()->set('sp-jwt.first_factor_otp.test_code', '424242');
 
         $this->bindResolver($this->createUser());
 

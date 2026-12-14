@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Sopheak\JwtAuth\Console;
 
 use Illuminate\Console\Command;
-use JsonException;
+use Sopheak\JwtAuth\Support\McpJsonConfig;
 
 final class AgentCommand extends Command
 {
@@ -20,12 +20,6 @@ final class AgentCommand extends Command
 
     protected $aliases = ['sp-jwt:agent-init', 'sp-jwt-auth:agent', 'sp-jwt-auth:agent-init'];
 
-    private const array MCP_SERVER_ENTRY = [
-        'type' => 'stdio',
-        'command' => 'php',
-        'args' => ['artisan', 'sp-jwt:mcp'],
-    ];
-
     public function handle(): int
     {
         $force = (bool) $this->option('force');
@@ -35,7 +29,7 @@ final class AgentCommand extends Command
 
         $runAll = (bool) $this->option('all') || (! $onlySkill && ! $onlyRules && ! $onlyMcp);
 
-        $this->info('Configuring sp-jwt-auth agent assets...');
+        $this->info('Configuring sp-jwt agent assets...');
         $this->newLine();
 
         $success = true;
@@ -59,144 +53,108 @@ final class AgentCommand extends Command
         $this->newLine();
 
         $this->line('Agent setup complete.');
-        $this->line('  • Skill: `.agents/skills/sp-jwt-auth/SKILL.md`');
-        $this->line('  • Rules: `.agents/rules/sp-jwt-auth.md`');
-        $this->line('  • MCP server: `sp-jwt-auth` in `.mcp.json`');
+        $this->line('  • Skill: `.agents/skills/sp-jwt/SKILL.md`');
+        $this->line('  • Rules: `.agents/rules/sp-jwt.md`');
+        $this->line('  • MCP server: `sp-jwt` in `.mcp.json`');
 
         return $success ? self::SUCCESS : self::FAILURE;
     }
 
     /**
-     * Install the sp-jwt-auth development skill into .agents/skills/.
+     * Install the sp-jwt development skill into .agents/skills/. A skill installed under the
+     * legacy sp-jwt-auth name is moved to the new location (never duplicated).
      */
     private function installSkill(bool $force): void
     {
-        $source = __DIR__ . '/../../skills/sp-jwt-auth/SKILL.md';
-        $destinationDir = base_path('.agents/skills/sp-jwt-auth');
-        $destination = $destinationDir . '/SKILL.md';
-
-        if (! is_file($source)) {
-            $this->warn(sprintf('  ⚠ Agent skill template not found at [%s].', $source));
-
-            return;
-        }
-
-        if (! is_dir($destinationDir)) {
-            mkdir($destinationDir, 0777, true);
-        }
-
-        if (file_exists($destination) && ! $force) {
-            $this->line('  → Agent skill already exists at [.agents/skills/sp-jwt-auth/SKILL.md] (use --force to overwrite).');
-
-            return;
-        }
-
-        copy($source, $destination);
-        $this->info('  ✓ Installed agent skill to [.agents/skills/sp-jwt-auth/SKILL.md].');
+        $this->installAsset(
+            label: 'skill',
+            source: __DIR__ . '/../../skills/sp-jwt/SKILL.md',
+            relativeDestination: '.agents/skills/sp-jwt/SKILL.md',
+            relativeLegacy: '.agents/skills/sp-jwt-auth/SKILL.md',
+            force: $force,
+        );
     }
 
     /**
-     * Install sp-jwt-auth guidelines/rules into .agents/rules/.
+     * Install sp-jwt guidelines/rules into .agents/rules/. A rules file installed under the
+     * legacy sp-jwt-auth name is moved to the new location (never duplicated).
      */
     private function installRules(bool $force): void
     {
-        $source = __DIR__ . '/../../guidelines/sp-jwt-auth.md';
-        $destinationDir = base_path('.agents/rules');
-        $destination = $destinationDir . '/sp-jwt-auth.md';
+        $this->installAsset(
+            label: 'rules',
+            source: __DIR__ . '/../../guidelines/sp-jwt.md',
+            relativeDestination: '.agents/rules/sp-jwt.md',
+            relativeLegacy: '.agents/rules/sp-jwt-auth.md',
+            force: $force,
+        );
+    }
+
+    private function installAsset(string $label, string $source, string $relativeDestination, string $relativeLegacy, bool $force): void
+    {
+        $destination = base_path($relativeDestination);
+        $legacy = base_path($relativeLegacy);
+        $noun = ucfirst($label === 'skill' ? 'agent skill' : 'agent rules');
 
         if (! is_file($source)) {
-            $this->warn(sprintf('  ⚠ Agent guidelines template not found at [%s].', $source));
+            $this->warn(sprintf('  ⚠ Agent %s template not found at [%s].', $label === 'skill' ? 'skill' : 'guidelines', $source));
 
             return;
         }
 
-        if (! is_dir($destinationDir)) {
-            mkdir($destinationDir, 0777, true);
+        if (! is_dir(dirname($destination))) {
+            mkdir(dirname($destination), 0777, true);
         }
 
         if (file_exists($destination) && ! $force) {
-            $this->line('  → Agent rules already exist at [.agents/rules/sp-jwt-auth.md] (use --force to overwrite).');
+            $this->line(sprintf('  → %s already exists at [%s] (use --force to overwrite).', $noun, $relativeDestination));
+
+            return;
+        }
+
+        if (is_file($legacy) && ! file_exists($destination) && ! $force) {
+            rename($legacy, $destination);
+            $this->removeEmptyDir(dirname($legacy));
+            $this->info(sprintf('  ✓ Moved %s from the legacy [%s] to [%s].', strtolower($noun), $relativeLegacy, $relativeDestination));
 
             return;
         }
 
         copy($source, $destination);
-        $this->info('  ✓ Installed agent rules to [.agents/rules/sp-jwt-auth.md].');
+
+        if (is_file($legacy)) {
+            unlink($legacy);
+            $this->removeEmptyDir(dirname($legacy));
+        }
+
+        $this->info(sprintf('  ✓ Installed %s to [%s].', strtolower($noun), $relativeDestination));
+    }
+
+    private function removeEmptyDir(string $dir): void
+    {
+        if (is_dir($dir) && count(scandir($dir) ?: []) === 2 && basename($dir) === 'sp-jwt-auth') {
+            rmdir($dir);
+        }
     }
 
     /**
-     * Read-modify-write merge of the sp-jwt-auth entry into .mcp.json.
+     * Read-modify-write merge of the sp-jwt entry into .mcp.json. A legacy
+     * (pre-rename) entry is migrated to sp-jwt, never kept alongside it.
      */
     private function mergeMcpConfig(): bool
     {
-        $path = base_path('.mcp.json');
+        $result = McpJsonConfig::merge(base_path('.mcp.json'));
 
-        $config = ['mcpServers' => []];
-
-        if (file_exists($path)) {
-            $decoded = $this->readJson($path);
-
-            if ($decoded === null) {
-                return false;
-            }
-
-            $config = $decoded;
-
-            if (! isset($config['mcpServers']) || ! is_array($config['mcpServers'])) {
-                $config['mcpServers'] = [];
-            }
-        }
-
-        $existing = $config['mcpServers']['sp-jwt-auth'] ?? null;
-
-        if ($existing === self::MCP_SERVER_ENTRY) {
-            $this->line('  → [sp-jwt-auth] entry in .mcp.json already up to date.');
-
-            return true;
-        }
-
-        $config['mcpServers']['sp-jwt-auth'] = self::MCP_SERVER_ENTRY;
-
-        if (! $this->writeJson($path, $config)) {
+        if ($result === null) {
             return false;
         }
 
-        $this->info('  ✓ Added [sp-jwt-auth] MCP server entry to .mcp.json.');
+        match ($result) {
+            'unchanged' => $this->line('  → [sp-jwt] entry in .mcp.json already up to date.'),
+            'migrated' => $this->info('  ✓ Migrated the legacy MCP entry to [sp-jwt] in .mcp.json.'),
+            default => $this->info('  ✓ Added [sp-jwt] MCP server entry to .mcp.json.'),
+        };
 
         return true;
-    }
-
-    /**
-     * @return array<string, mixed>|null
-     */
-    private function readJson(string $path): ?array
-    {
-        $contents = file_get_contents($path);
-
-        if ($contents === false) {
-            return null;
-        }
-
-        try {
-            $decoded = json_decode($contents, true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            return null;
-        }
-
-        return is_array($decoded) ? $decoded : null;
-    }
-
-    /**
-     * @param array<string, mixed> $data
-     */
-    private function writeJson(string $path, array $data): bool
-    {
-        try {
-            $encoded = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            return false;
-        }
-
-        return file_put_contents($path, $encoded . PHP_EOL) !== false;
     }
 }

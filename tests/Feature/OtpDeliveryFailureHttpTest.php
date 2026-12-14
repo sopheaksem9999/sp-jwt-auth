@@ -25,7 +25,7 @@ final class OtpDeliveryFailureHttpTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.first_factor_otp.enabled', true);
+        $app['config']->set('sp-jwt.first_factor_otp.enabled', true);
     }
 
     private function bindSender(OtpDeliveryResult $result): void

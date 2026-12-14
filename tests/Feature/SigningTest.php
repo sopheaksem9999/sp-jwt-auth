@@ -24,7 +24,7 @@ final class SigningTest extends TestCase
 
     public function test_active_key_throws_exception_when_kid_is_empty(): void
     {
-        config()->set('sp-jwt-auth.keys.active_kid', '');
+        config()->set('sp-jwt.keys.active_kid', '');
 
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('No active JWT key id is configured.');
@@ -42,7 +42,7 @@ final class SigningTest extends TestCase
 
     public function test_throws_exception_when_key_is_compromised(): void
     {
-        config()->set('sp-jwt-auth.keys.items.compromised-kid', [
+        config()->set('sp-jwt.keys.items.compromised-kid', [
             'state' => 'compromised',
             'public_key' => self::publicKey(),
         ]);
@@ -55,7 +55,7 @@ final class SigningTest extends TestCase
 
     public function test_public_keys_filtering(): void
     {
-        config()->set('sp-jwt-auth.keys.items.prev-key', [
+        config()->set('sp-jwt.keys.items.prev-key', [
             'state' => 'previous',
             'public_key' => self::publicKey(),
         ]);

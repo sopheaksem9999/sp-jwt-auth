@@ -37,6 +37,10 @@ Package Artisan commands (canonical `sp-jwt:` prefix, matching sp-jwt-go/sp-jwt-
 - Run one class: `composer test -- --filter TokenIssueValidateTest`.
 - `tests/Fixtures/keys/*.pem` are committed **test-only** RSA keys; real `*.key`/`*.pem` files are gitignored — never commit real keys.
 
+## Naming (`sp-jwt` vs `sp-jwt-auth`)
+
+The package names itself `sp-jwt`: config key and file (`config/sp-jwt.php`, `config('sp-jwt.*')`), publish tags (`sp-jwt-config`, `sp-jwt-migrations`), MCP server key, agent asset names, and text. `ConfigNamespace::merge()` keeps old host `sp-jwt-auth` config working (precedence: defaults < legacy < `sp-jwt`) and mirrors the result to the legacy key. Kept on purpose (do not rename without a major release): the composer name `sopheak/sp-jwt-auth`, repo/docs/npm names, namespace and provider class names, the `sp-jwt-auth:*` command aliases, legacy publish tags, the JWKS URL path, route name `sp-jwt-auth.jwks`, event `sp-jwt-auth.otp.created`. `LegacyNameAllowListTest` fails if a new `sp-jwt-auth` mention appears in shipped code outside this list.
+
 ## Key Conventions
 
 - Never use `APP_KEY` as JWT signing key.
@@ -60,8 +64,8 @@ These live in `.opencode/rules/` (local, gitignored — not shipped with the pac
 ## Client-side / Boot
 
 - `boot.json` — machine-readable install/setup/verify steps for Laravel Boot and other agents scaffolding client apps. No skill/agent assets are auto-added on install.
-- `guidelines/sp-jwt-auth.md` — agent guidelines; installs into client `.agents/rules/` via `sp-jwt:agent`.
-- `skills/sp-jwt-auth/SKILL.md` — agentskills.io-format skill; installs into client `.agents/skills/` via `sp-jwt:agent`.
+- `guidelines/sp-jwt.md` — agent guidelines; installs into client `.agents/rules/` via `sp-jwt:agent`.
+- `skills/sp-jwt/SKILL.md` — agentskills.io-format skill; installs into client `.agents/skills/` via `sp-jwt:agent`.
 - `docs/client-install.md` — step-by-step client installation guide for agents (publish, configure, migrate, validate, User model trait, optional modules).
 - `sp-jwt:boost` — merges the MCP server into the client's `.mcp.json` and runs setup validation (Laravel Boost integration).
 - `sp-jwt:agent` — on-demand install of the agent skill, rules, and MCP entry into the client (`.agents/skills/`, `.agents/rules/`, `.mcp.json`).

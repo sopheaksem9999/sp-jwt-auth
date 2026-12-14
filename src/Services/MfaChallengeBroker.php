@@ -30,7 +30,7 @@ final class MfaChallengeBroker
             'session_id' => $sessionId,
             'context' => $this->contextToArray($context),
             'methods' => $this->methodsFor($user),
-            'expires_at' => now()->addMinutes((int) config('sp-jwt-auth.mfa.challenge_ttl_minutes', 5)),
+            'expires_at' => now()->addMinutes((int) config('sp-jwt.mfa.challenge_ttl_minutes', 5)),
         ]);
 
         Event::dispatch(new MfaChallengeCreated($challenge));

@@ -101,8 +101,8 @@ final class FirstFactorOtpBrokerTest extends TestCase
 
     public function test_request_uses_test_code_when_test_mode_enabled(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_mode', true);
-        config()->set('sp-jwt-auth.first_factor_otp.test_code', '424242');
+        config()->set('sp-jwt.first_factor_otp.test_mode', true);
+        config()->set('sp-jwt.first_factor_otp.test_code', '424242');
 
         $dispatch = $this->broker()->request(OtpDestination::email('a@b.com'), 'login');
 
@@ -111,7 +111,7 @@ final class FirstFactorOtpBrokerTest extends TestCase
 
     public function test_request_with_unknown_purpose_is_rejected(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.purposes', ['login']);
+        config()->set('sp-jwt.first_factor_otp.purposes', ['login']);
 
         $this->expectException(InvalidArgumentException::class);
 
@@ -323,7 +323,7 @@ final class FirstFactorOtpBrokerTest extends TestCase
 
     public function test_request_uses_per_destination_test_code(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_codes', 'dev@mail.com:009988');
+        config()->set('sp-jwt.first_factor_otp.test_codes', 'dev@mail.com:009988');
 
         $dispatch = $this->broker()->request(OtpDestination::email('dev@mail.com'), 'login');
 
@@ -332,7 +332,7 @@ final class FirstFactorOtpBrokerTest extends TestCase
 
     public function test_request_ignores_test_code_for_other_destination(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_codes', 'dev@mail.com:009988');
+        config()->set('sp-jwt.first_factor_otp.test_codes', 'dev@mail.com:009988');
 
         $dispatch = $this->broker()->request(OtpDestination::email('other@mail.com'), 'login');
 
@@ -342,7 +342,7 @@ final class FirstFactorOtpBrokerTest extends TestCase
 
     public function test_test_codes_support_phone_and_multiple_entries(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_codes', '+85511002233:123456,dev@mail.com:009988');
+        config()->set('sp-jwt.first_factor_otp.test_codes', '+85511002233:123456,dev@mail.com:009988');
 
         $dispatch = $this->broker()->request(OtpDestination::phone('+85511002233'), 'login');
 
@@ -351,7 +351,7 @@ final class FirstFactorOtpBrokerTest extends TestCase
 
     public function test_request_skips_malformed_test_code_pairs(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_codes', 'dev@mail.com');
+        config()->set('sp-jwt.first_factor_otp.test_codes', 'dev@mail.com');
 
         $dispatch = $this->broker()->request(OtpDestination::email('dev@mail.com'), 'login');
 
@@ -360,7 +360,7 @@ final class FirstFactorOtpBrokerTest extends TestCase
 
     public function test_request_with_test_code_skips_sender(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_codes', 'dev@mail.com:009988');
+        config()->set('sp-jwt.first_factor_otp.test_codes', 'dev@mail.com:009988');
 
         Event::fake([OtpCodeCreated::class, OtpCodeSent::class]);
 
@@ -402,8 +402,8 @@ final class FirstFactorOtpBrokerTest extends TestCase
 
     public function test_global_test_mode_skips_sender(): void
     {
-        config()->set('sp-jwt-auth.first_factor_otp.test_mode', true);
-        config()->set('sp-jwt-auth.first_factor_otp.test_code', '424242');
+        config()->set('sp-jwt.first_factor_otp.test_mode', true);
+        config()->set('sp-jwt.first_factor_otp.test_code', '424242');
 
         $sender = new class () implements OtpChannelSender {
             public int $sent = 0;
@@ -425,7 +425,7 @@ final class FirstFactorOtpBrokerTest extends TestCase
     {
         $this->bindResolver(existing: $this->createUser());
 
-        config()->set('sp-jwt-auth.first_factor_otp.test_codes', 'dev@mail.com:009988');
+        config()->set('sp-jwt.first_factor_otp.test_codes', 'dev@mail.com:009988');
 
         $dispatch = $this->broker()->request(OtpDestination::email('dev@mail.com'), 'login');
 
@@ -438,7 +438,7 @@ final class FirstFactorOtpBrokerTest extends TestCase
     public function test_verify_rejects_when_destination_is_empty_string_and_resolver_returns_null(): void
     {
         $this->app->instance(FirstFactorUserResolver::class, new DefaultFirstFactorUserResolver());
-        config()->set('sp-jwt-auth.first_factor_otp.user_model', User::class);
+        config()->set('sp-jwt.first_factor_otp.user_model', User::class);
         $this->createUser(['email' => '']);
 
         $dispatch = $this->broker()->request(OtpDestination::email('safe@example.com'), 'login');

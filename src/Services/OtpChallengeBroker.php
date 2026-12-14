@@ -36,7 +36,7 @@ final readonly class OtpChallengeBroker
      */
     public function createOtp(MfaChallenge $challenge, OtpDestination $destination, array $options = []): OtpDispatch
     {
-        $plaintext = $this->generateCode((int) ($options['digits'] ?? config('sp-jwt-auth.mfa.otp.digits', 6)));
+        $plaintext = $this->generateCode((int) ($options['digits'] ?? config('sp-jwt.mfa.otp.digits', 6)));
         $hash = $this->hasher->hash($plaintext);
         $destinationHash = $this->hasher->hash($destination->normalizedDestination);
 
@@ -48,9 +48,9 @@ final readonly class OtpChallengeBroker
             'destination_masked' => $destination->maskedDestination,
             'code_hash' => $hash['hash'],
             'hash_key_id' => $hash['hash_key_id'],
-            'max_attempts' => (int) config('sp-jwt-auth.mfa.otp.max_attempts', 5),
+            'max_attempts' => (int) config('sp-jwt.mfa.otp.max_attempts', 5),
             'last_sent_at' => now(),
-            'expires_at' => now()->addMinutes((int) config('sp-jwt-auth.mfa.otp.ttl_minutes', 5)),
+            'expires_at' => now()->addMinutes((int) config('sp-jwt.mfa.otp.ttl_minutes', 5)),
         ]);
 
         $dispatch = new OtpDispatch($otp->id, $challenge->id, $plaintext, $destination, $otp);

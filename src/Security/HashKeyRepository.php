@@ -13,7 +13,7 @@ final class HashKeyRepository
 
     public function active(): HashKey
     {
-        $id = (string) config('sp-jwt-auth.hash_keys.active_id', 'default');
+        $id = (string) config('sp-jwt.hash_keys.active_id', 'default');
 
         return $this->find($id);
     }
@@ -30,7 +30,7 @@ final class HashKeyRepository
 
     private function load(string $id): HashKey
     {
-        $item = config('sp-jwt-auth.hash_keys.items.' . $id);
+        $item = config('sp-jwt.hash_keys.items.' . $id);
 
         if (! is_array($item)) {
             throw new RuntimeException(sprintf('Hash key [%s] is not configured.', $id));

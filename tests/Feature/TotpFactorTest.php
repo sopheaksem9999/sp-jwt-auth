@@ -34,9 +34,9 @@ final class TotpFactorTest extends TestCase
     {
         parent::defineEnvironment($app);
 
-        $app['config']->set('sp-jwt-auth.mfa.enabled', true);
-        $app['config']->set('sp-jwt-auth.mfa.totp.enabled', true);
-        $app['config']->set('sp-jwt-auth.mfa.totp.encryption_key', 'base64:' . base64_encode(str_repeat('k', 32)));
+        $app['config']->set('sp-jwt.mfa.enabled', true);
+        $app['config']->set('sp-jwt.mfa.totp.enabled', true);
+        $app['config']->set('sp-jwt.mfa.totp.encryption_key', 'base64:' . base64_encode(str_repeat('k', 32)));
     }
 
     private function broker(): TotpFactorBroker
@@ -94,7 +94,7 @@ final class TotpFactorTest extends TestCase
     public function test_the_secret_cannot_be_read_with_another_key(): void
     {
         [$user, $secret] = $this->enrolled();
-        config()->set('sp-jwt-auth.mfa.totp.encryption_key', 'base64:' . base64_encode(str_repeat('x', 32)));
+        config()->set('sp-jwt.mfa.totp.encryption_key', 'base64:' . base64_encode(str_repeat('x', 32)));
 
         $this->expectException(DecryptException::class);
         $this->broker()->verifyTotp($this->challengeFor($user), $this->codeFor($secret));
@@ -102,7 +102,7 @@ final class TotpFactorTest extends TestCase
 
     public function test_it_refuses_to_run_without_its_own_key_even_when_app_key_is_set(): void
     {
-        config()->set('sp-jwt-auth.mfa.totp.encryption_key');
+        config()->set('sp-jwt.mfa.totp.encryption_key');
         config()->set('app.key', 'base64:' . base64_encode(str_repeat('a', 32)));
 
         $this->expectException(RuntimeException::class);
@@ -112,7 +112,7 @@ final class TotpFactorTest extends TestCase
 
     public function test_it_is_off_by_default(): void
     {
-        config()->set('sp-jwt-auth.mfa.totp.enabled', false);
+        config()->set('sp-jwt.mfa.totp.enabled', false);
 
         $this->expectException(RuntimeException::class);
         $this->broker()->enrol($this->createUser());

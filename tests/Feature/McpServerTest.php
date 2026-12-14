@@ -32,7 +32,7 @@ final class McpServerTest extends TestCase
 
         $this->assertSame(1, $response['id']);
         $this->assertSame('2024-11-05', $response['result']['protocolVersion']);
-        $this->assertSame('sp-jwt-auth', $response['result']['serverInfo']['name']);
+        $this->assertSame('sp-jwt', $response['result']['serverInfo']['name']);
         $this->assertIsString($response['result']['serverInfo']['version']);
     }
 

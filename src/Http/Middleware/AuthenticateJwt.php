@@ -12,7 +12,7 @@ final class AuthenticateJwt
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $guard = (string) config('sp-jwt-auth.guard', 'api');
+        $guard = (string) config('sp-jwt.guard', 'api');
 
         if ($request->user($guard) === null) {
             abort(401);
