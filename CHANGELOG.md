@@ -4,6 +4,8 @@ All notable changes to `sopheak/sp-jwt-auth` will be documented in this file.
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-14
+
 ### Changed
 - The package now names itself `sp-jwt` everywhere it refers to itself, with fallbacks so existing host apps keep working. Config moves to the `sp-jwt` key (`config/sp-jwt.php`, `config('sp-jwt.*')`, publish tags `sp-jwt-config` and `sp-jwt-migrations`). An existing `config/sp-jwt-auth.php`, values set under `sp-jwt-auth.*`, and the old publish tags `sp-jwt-auth-config` and `sp-jwt-auth-migrations` still work. Precedence: package defaults, then legacy `sp-jwt-auth` values, then `sp-jwt` values (the `sp-jwt` value wins; shallow merge per top-level key). The effective config is mirrored to the legacy key so code that reads `config('sp-jwt-auth.*')` keeps working; runtime writes to the legacy key are not picked up. `sp-jwt:validate` prints a one-time deprecation notice (and a `deprecations` entry in `--json`) while `config/sp-jwt-auth.php` exists; requests never emit it. `SP_JWT_*` environment variables are unchanged.
 - `sp-jwt:boost` and `sp-jwt:agent` write the MCP server as `sp-jwt` in `.mcp.json` and migrate an existing `sp-jwt-auth` entry to it, never leaving both. The MCP `serverInfo.name` is now `sp-jwt`.
