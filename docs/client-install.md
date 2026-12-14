@@ -52,7 +52,7 @@ Target audience: an AI agent (Laravel Boot, Claude Code, opencode, etc.) install
 
 ## Expected client changes
 
-- `config/sp-jwt.php` — published; `keys.items.<kid>.private_key_path`/`public_key_path` point at the generated PEM files (default `storage/app/sp-jwt-auth/`).
+- `config/sp-jwt.php` — published; `keys.items.<kid>.private_key_path`/`public_key_path` point at the generated key files (default directory `storage/` under the project root, files `jwt-private-<kid>.key` / `jwt-public-<kid>.key`, or `.pem` with `--pem`; `setup --keys` writes `.pem`).
 - `config/auth.php` — `guards.api` uses `driver => sp-jwt` (added by `setup` unless `--skip-auth-guard`).
 - `.env` — `SP_JWT_REFRESH_HASH_KEY` (random 64-hex secret) added by `setup`.
 - `database/migrations/` — `2026_06_11_*.php` package tables.

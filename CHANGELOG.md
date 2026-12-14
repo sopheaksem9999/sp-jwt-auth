@@ -13,6 +13,9 @@ All notable changes to `sopheak/sp-jwt-auth` will be documented in this file.
 
 - Artisan commands now use the `sp-jwt:` prefix (`sp-jwt:setup`, `sp-jwt:install`, `sp-jwt:validate`, `sp-jwt:keys`, `sp-jwt:jwks`, `sp-jwt:prune`, `sp-jwt:prune-devices`, `sp-jwt:mcp`, `sp-jwt:boost`, `sp-jwt:agent`), matching the Go and Rust ports. The old `sp-jwt-auth:<name>` names, including `sp-jwt-auth:agent-init`, stay registered as deprecated aliases with the same behaviour, output and exit codes, so nothing breaks. The MCP entry written to `.mcp.json` and the generated agent text now use the new names; existing `.mcp.json` entries that run `sp-jwt-auth:mcp` keep working.
 
+### Fixed
+- Docs: `docs/client-install.md` gave the default key directory as `storage/app/sp-jwt-auth/`. The real default of `sp-jwt:keys --path` is `storage/` under the project root (`jwt-private-<kid>.key` / `.pem`). Added a regression test that the `sp-jwt-auth` to `sp-jwt` config merge stays idempotent under `config:cache` and that `sp-jwt:validate` still runs (SPAPI-152).
+
 ## [1.2.1] - 2026-12-04
 
 ### Changed
