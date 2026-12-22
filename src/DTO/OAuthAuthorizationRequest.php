@@ -15,6 +15,8 @@ final readonly class OAuthAuthorizationRequest
         public ?string $state = null,
         public ?string $codeChallenge = null,
         public ?string $codeChallengeMethod = null,
+        /** RFC 8707 resource the tokens will be bound to. */
+        public ?string $resource = null,
     ) {
     }
 }

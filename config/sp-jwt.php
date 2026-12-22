@@ -216,6 +216,23 @@ return [
             'max_user_code_attempts' => (int) env('SP_JWT_OAUTH_DEVICE_MAX_USER_CODE_ATTEMPTS', 5),
         ],
         'scopes' => [],
+        // What MCP connectors (claude.ai, ChatGPT) need. All off by default.
+        // RFC 8414 metadata is served once the URL of your consent page is set.
+        'authorization_endpoint' => env('SP_JWT_OAUTH_AUTHORIZATION_ENDPOINT'),
+        // RFC 7591 registration at POST {prefix}/register: anonymous callers get a public PKCE client.
+        'dcr' => [
+            'enabled' => filter_var(env('SP_JWT_OAUTH_DCR_ENABLED', false), FILTER_VALIDATE_BOOL),
+            // Comma separated. Empty allows any HTTPS or loopback redirect URI.
+            'allowed_redirect_hosts' => env('SP_JWT_OAUTH_DCR_ALLOWED_REDIRECT_HOSTS'),
+            // The most a registered client can ever be granted, comma separated.
+            'allowed_scopes' => env('SP_JWT_OAUTH_DCR_ALLOWED_SCOPES'),
+            'rate_limit_per_minute' => (int) env('SP_JWT_OAUTH_DCR_RATE_LIMIT_PER_MINUTE', 10),
+        ],
+        // RFC 8707: the resource URIs tokens may be bound to, comma separated. Empty and not required: ignored.
+        'resources' => env('SP_JWT_OAUTH_RESOURCES'),
+        'require_resource' => filter_var(env('SP_JWT_OAUTH_REQUIRE_RESOURCE', false), FILTER_VALIDATE_BOOL),
+        // Ignore requested scopes, instead of refusing them, when neither this config nor the client lists any.
+        'accept_unlisted_scopes' => filter_var(env('SP_JWT_OAUTH_ACCEPT_UNLISTED_SCOPES', false), FILTER_VALIDATE_BOOL),
     ],
 
     'optional_modules' => [

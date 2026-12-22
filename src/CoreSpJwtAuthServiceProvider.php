@@ -145,6 +145,10 @@ final class CoreSpJwtAuthServiceProvider extends ServiceProvider
 
         if ((bool) config('sp-jwt.oauth_server.enabled', false)) {
             Route::group([], __DIR__ . '/../routes/oauth.php');
+
+            if ((string) config('sp-jwt.oauth_server.authorization_endpoint') !== '') {
+                Route::group([], __DIR__ . '/../routes/oauth_discovery.php');
+            }
         }
 
         $this->registerFirstFactorOtpRoutes();

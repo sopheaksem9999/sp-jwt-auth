@@ -4,6 +4,12 @@ All notable changes to `sopheak/sp-jwt-auth` will be documented in this file.
 
 ## [Unreleased]
 
+### Added
+- What MCP connectors need from the authorization server (SPAPI-174), all off by default: RFC 8414 metadata (once `oauth_server.authorization_endpoint` is set), RFC 7591 registration of public PKCE clients (`oauth_server.dcr`), RFC 8707 resource binding (`oauth_server.resources`, `require_resource`; `OAuthPrincipal::$resource`), and `oauth_server.accept_unlisted_scopes`. Run `php artisan migrate` for the new nullable `resource` columns.
+
+### Fixed
+- The OAuth `refresh_token` grant failed with a `TypeError` when user ids are integers.
+
 ## [1.3.0] - 2026-12-14
 
 ### Changed

@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Str;
 use Carbon\CarbonInterface;
 use InvalidArgumentException;
+use Sopheak\JwtAuth\Support\OAuthResource;
 use Sopheak\JwtAuth\Models\OAuthDeviceCode;
 use Sopheak\JwtAuth\Exceptions\OAuthSlowDownException;
 use Sopheak\JwtAuth\Exceptions\OAuthExpiredTokenException;
@@ -106,6 +107,7 @@ final readonly class OAuthServerService
             state: is_string($request->query('state')) ? $request->query('state') : null,
             codeChallenge: is_string($codeChallenge) ? $codeChallenge : null,
             codeChallengeMethod: is_string($codeChallengeMethod) ? $codeChallengeMethod : null,
+            resource: OAuthResource::resolve($request->query('resource')),
         );
     }
 
@@ -132,6 +134,7 @@ final readonly class OAuthServerService
             'code_challenge' => $request->codeChallenge,
             'code_challenge_method' => $request->codeChallengeMethod,
             'expires_at' => $expiresAt,
+            ...$this->resourceColumn($request->resource),
         ]);
 
         if ($context->remember) {
@@ -268,6 +271,7 @@ final readonly class OAuthServerService
             claims: $row->claims ?? [],
             tokenId: $row->id,
             expiresAt: $row->expires_at,
+            resource: $row->resource,
         );
     }
 
@@ -291,9 +295,10 @@ final readonly class OAuthServerService
                     throw new OAuthInvalidGrantException('OAuth authorization code is invalid.');
                 }
 
+                $resource = OAuthResource::inherit($row->resource, $request->request->get('resource'));
                 $row->forceFill(['revoked_at' => now()])->save();
 
-                return $this->issueTokenPair($client, 'authorization_code', $row->scopes ?? [], $row->claims ?? [], $row->user_type, $row->user_id === null ? null : (string) $row->user_id);
+                return $this->issueTokenPair($client, 'authorization_code', $row->scopes ?? [], $row->claims ?? [], $row->user_type, $row->user_id === null ? null : (string) $row->user_id, $resource);
             }
 
             throw new OAuthInvalidGrantException('OAuth authorization code is invalid.');
@@ -305,7 +310,7 @@ final readonly class OAuthServerService
         $client = $this->authenticatedClient($request, 'client_credentials');
         $scopes = $this->scopes->validateForClient($client, $this->scopes->parse($request->request->get('scope')));
 
-        return $this->issueAccessToken($client, 'client_credentials', $scopes, $this->ownerClaims($client));
+        return $this->issueAccessToken($client, 'client_credentials', $scopes, $this->ownerClaims($client), resource: OAuthResource::resolve($request->request->get('resource')));
     }
 
     /**
@@ -394,7 +399,7 @@ final readonly class OAuthServerService
         $claims['exchanged_from'] = $subject->tokenId;
         $claims['exchange_depth'] = $depth;
 
-        $access = $this->createAccessToken($client, self::TOKEN_EXCHANGE_GRANT, $scopes, $claims, $subject->userType, $subject->userId, $subject->expiresAt);
+        $access = $this->createAccessToken($client, self::TOKEN_EXCHANGE_GRANT, $scopes, $claims, $subject->userType, $subject->userId, $subject->expiresAt, OAuthResource::inherit($subject->resource, $request->request->get('resource')));
 
         Event::dispatch(new OAuthTokenExchanged($access['record'], $subject->tokenId, $client->id));
 
@@ -600,7 +605,10 @@ final readonly class OAuthServerService
 
         // The outcome is decided under a row lock and committed first; the refusals are thrown after it,
         // so the poll bookkeeping (last poll, longer interval) is not rolled back with them.
-        [$status, $token] = DB::transaction(function () use ($client, $publicId, $secret): array {
+        // Checked before the transaction, so a refused resource does not consume the approval.
+        $resource = OAuthResource::resolve($request->request->get('resource'));
+
+        [$status, $token] = DB::transaction(function () use ($client, $publicId, $secret, $resource): array {
             $row = OAuthDeviceCode::query()->where('device_public_id', $publicId)->lockForUpdate()->first();
 
             if (! $row instanceof OAuthDeviceCode
@@ -638,7 +646,7 @@ final readonly class OAuthServerService
             }
 
             $row->forceFill(['consumed_at' => $now])->save();
-            $token = $this->issueTokenPair($client, self::DEVICE_GRANT, $row->scopes ?? [], [], $row->user_type, $row->user_id === null ? null : (string) $row->user_id);
+            $token = $this->issueTokenPair($client, self::DEVICE_GRANT, $row->scopes ?? [], [], $row->user_type, $row->user_id === null ? null : (string) $row->user_id, $resource);
 
             return ['ok', $token];
         });
@@ -672,9 +680,10 @@ final readonly class OAuthServerService
                 throw new OAuthInvalidGrantException('OAuth refresh token is invalid.');
             }
 
+            $resource = OAuthResource::inherit($row->resource, $request->request->get('resource'));
             $row->forceFill(['revoked_at' => now()])->save();
 
-            return $this->issueTokenPair($client, 'refresh_token', $row->scopes ?? [], $row->claims ?? [], $row->user_type, $row->user_id);
+            return $this->issueTokenPair($client, 'refresh_token', $row->scopes ?? [], $row->claims ?? [], $row->user_type, $row->user_id === null ? null : (string) $row->user_id, $resource);
         });
     }
 
@@ -710,13 +719,13 @@ final readonly class OAuthServerService
         return [$clientId, is_string($clientSecret) ? $clientSecret : null];
     }
 
-    private function issueTokenPair(OAuthClient $client, string $grant, array $scopes, array $claims, ?string $userType, ?string $userId): OAuthTokenResponse
+    private function issueTokenPair(OAuthClient $client, string $grant, array $scopes, array $claims, ?string $userType, ?string $userId, ?string $resource = null): OAuthTokenResponse
     {
-        $access = $this->createAccessToken($client, $grant, $scopes, $claims, $userType, $userId);
+        $access = $this->createAccessToken($client, $grant, $scopes, $claims, $userType, $userId, resource: $resource);
         $refresh = null;
 
         if ($client->allowsGrant('refresh_token')) {
-            $refresh = $this->createRefreshToken($access['record'], $client, $scopes, $claims, $userType, $userId);
+            $refresh = $this->createRefreshToken($access['record'], $client, $scopes, $claims, $userType, $userId, $resource);
         }
 
         return new OAuthTokenResponse(
@@ -731,9 +740,9 @@ final readonly class OAuthServerService
     /**
      * @param array<string, string> $claims
      */
-    private function issueAccessToken(OAuthClient $client, string $grant, array $scopes, array $claims, ?string $userType = null, ?string $userId = null): OAuthTokenResponse
+    private function issueAccessToken(OAuthClient $client, string $grant, array $scopes, array $claims, ?string $userType = null, ?string $userId = null, ?string $resource = null): OAuthTokenResponse
     {
-        $access = $this->createAccessToken($client, $grant, $scopes, $claims, $userType, $userId);
+        $access = $this->createAccessToken($client, $grant, $scopes, $claims, $userType, $userId, resource: $resource);
 
         return new OAuthTokenResponse(
             accessToken: $access['plaintext'],
@@ -741,6 +750,16 @@ final readonly class OAuthServerService
             expiresIn: max(0, (int) now()->diffInSeconds($access['record']->expires_at, false)),
             scopes: $scopes,
         );
+    }
+
+    /**
+     * Only written when bound, so an app that has not run the migration yet keeps working.
+     *
+     * @return array{resource?: string}
+     */
+    private function resourceColumn(?string $resource): array
+    {
+        return $resource === null ? [] : ['resource' => $resource];
     }
 
     /** The normal lifetime, but never later than $notAfter (an exchanged token does not outlive its subject). */
@@ -753,7 +772,7 @@ final readonly class OAuthServerService
 
     /** @return array{plaintext: string, record: OAuthAccessToken}
      * @param array<string, string> $claims */
-    private function createAccessToken(OAuthClient $client, string $grant, array $scopes, array $claims, ?string $userType, ?string $userId, ?CarbonInterface $notAfter = null): array
+    private function createAccessToken(OAuthClient $client, string $grant, array $scopes, array $claims, ?string $userType, ?string $userId, ?CarbonInterface $notAfter = null, ?string $resource = null): array
     {
         [$publicId, $secret, $plaintext] = $this->makeOpaqueToken('spoat');
         $hash = $this->hasher->hash($secret);
@@ -769,6 +788,7 @@ final readonly class OAuthServerService
             'scopes' => array_values($scopes),
             'claims' => $claims,
             'expires_at' => $this->accessExpiry($notAfter),
+            ...$this->resourceColumn($resource),
         ]);
 
         Event::dispatch(new OAuthTokenIssued($record));
@@ -776,7 +796,7 @@ final readonly class OAuthServerService
         return ['plaintext' => $plaintext, 'record' => $record];
     }
 
-    private function createRefreshToken(OAuthAccessToken $access, OAuthClient $client, array $scopes, array $claims, ?string $userType, ?string $userId): string
+    private function createRefreshToken(OAuthAccessToken $access, OAuthClient $client, array $scopes, array $claims, ?string $userType, ?string $userId, ?string $resource = null): string
     {
         [$publicId, $secret, $plaintext] = $this->makeOpaqueToken('sport');
         $hash = $this->hasher->hash($secret);
@@ -792,6 +812,7 @@ final readonly class OAuthServerService
             'scopes' => array_values($scopes),
             'claims' => $claims,
             'expires_at' => now()->addDays((int) config('sp-jwt.oauth_server.refresh_token_ttl_days', 30)),
+            ...$this->resourceColumn($resource),
         ]);
 
         return $plaintext;

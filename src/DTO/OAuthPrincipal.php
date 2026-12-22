@@ -17,6 +17,8 @@ final readonly class OAuthPrincipal
         public array $claims,
         public string $tokenId,
         public CarbonInterface $expiresAt,
+        /** RFC 8707 resource the token was issued for; a resource server compares it with its own URI. */
+        public ?string $resource = null,
     ) {
     }
 

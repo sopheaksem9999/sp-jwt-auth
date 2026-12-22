@@ -208,6 +208,40 @@ Listen to `OAuthTokenExchanged` (`accessToken`, `subjectTokenId`, `clientId`) fo
 
 By default a public client must send a PKCE challenge and a confidential client may skip it, and the `plain` method is accepted. For OAuth 2.1 behaviour set `oauth_server.pkce_strict` (`SP_JWT_OAUTH_PKCE_STRICT=true`): every client must send a `code_challenge`, only `S256` is accepted, and the `code_verifier` at the token endpoint must be 43 to 128 characters from `A-Z a-z 0-9 - . _ ~` (RFC 7636 section 4.1), otherwise the code is refused as an invalid grant. Turn it on only after your clients send S256 challenges.
 
+## MCP Connectors (claude.ai, ChatGPT)
+
+All of this is off by default.
+
+```bash
+SP_JWT_OAUTH_SERVER_ENABLED=true
+SP_JWT_OAUTH_ISSUER=https://api.example.com
+SP_JWT_OAUTH_AUTHORIZATION_ENDPOINT=https://app.example.com/oauth/authorize  # your consent page
+SP_JWT_OAUTH_DCR_ENABLED=true
+SP_JWT_OAUTH_DCR_ALLOWED_SCOPES=mcp:read,mcp:write
+SP_JWT_OAUTH_DCR_ALLOWED_REDIRECT_HOSTS=claude.ai,chatgpt.com   # empty: any HTTPS or loopback URI
+SP_JWT_OAUTH_RESOURCES=https://api.example.com/api/v1/mcp
+SP_JWT_OAUTH_PKCE_STRICT=true
+```
+
+Run `php artisan migrate` after upgrading: binding a token to a resource needs the new `resource` columns.
+
+**Metadata (RFC 8414).** With the authorization endpoint set, `GET /.well-known/oauth-authorization-server` and `/.well-known/openid-configuration` describe the server. With registration on, only the `none` client authentication method is advertised. If `laravel/mcp`'s Passport discovery is also on, both claim these paths: use one.
+
+**Registration (RFC 7591).** `POST /oauth/register` is anonymous, so it only creates public PKCE clients with the code and refresh grants. Scopes are capped to `dcr.allowed_scopes` (a request naming none of them gets the whole cap). Redirect URIs must be HTTPS or loopback HTTP, without credentials, fragments or wildcards. It is rate limited per IP (`dcr.rate_limit_per_minute`, default 10). Anyone can choose the client name, so show the redirect host on your consent page, and set the host allowlist where you can. Registered clients are not pruned.
+
+**Resource binding (RFC 8707).** With `resources` or `require_resource` set, `resource` is validated at authorize and token time and stored on codes and tokens. A refresh or exchange keeps it and cannot change it. A grant issued without one cannot be refreshed once `require_resource` is on.
+
+The package records the binding; your resource server enforces it:
+
+```php
+$principal = app(OAuthServerService::class)->validateResourceToken($request->bearerToken());
+abort_unless($principal->resource === 'https://api.example.com/api/v1/mcp', 401);
+```
+
+`sp.oauth` middleware does not check `resource`.
+
+**Unlisted scopes.** `SP_JWT_OAUTH_ACCEPT_UNLISTED_SCOPES=true` ignores requested scopes such as `openid` instead of refusing them, only when neither `oauth_server.scopes` nor the client lists any.
+
 ## Protect Resource Routes
 
 ```php
